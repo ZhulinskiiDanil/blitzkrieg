@@ -43,6 +43,8 @@ class $modify(BlitzPlayLayer, PlayLayer)
         bool hasRespawned = false;
         bool isNoclip = false;
         bool isSpeedhack = false;
+        // The Ignore Damage option of the game was on at some point of the attempt
+        bool damageIgnored = false;
         int speedhackViolations = 0;
 
         bool speedhackArmed = false;
@@ -121,6 +123,10 @@ public:
         {
             checkSpeedhack(dt);
         }
+
+        // The option can be switched off in the pause menu before the attempt ends
+        if (m_ignoreDamage)
+            m_fields->damageIgnored = true;
 
         PlayLayer::postUpdate(dt);
     }
@@ -277,6 +283,7 @@ public:
     {
         m_fields->isNoclip = false;
         m_fields->isSpeedhack = false;
+        m_fields->damageIgnored = false;
 
         m_fields->speedhackArmed = false;
         m_fields->speedhackStartX = 0.f;
@@ -486,10 +493,18 @@ public:
         if (m_fields->isSpeedhack)
             return "Speedhack was detected, the attempt is not counted";
 
-        if (m_isIgnoreDamageEnabled || m_ignoreDamage)
-            return "Damage was ignored (safe mode or a hack), the attempt is not counted";
+        if (isDamageIgnored())
+            return "Ignore Damage is on (the game option or a mod), the attempt is not counted";
 
         return "The attempt is not legal";
+    }
+
+    // m_ignoreDamage is the Ignore Damage option of the game (game variable 0173).
+    // PlayLayer::m_isIgnoreDamageEnabled is not read: in the 2.2091 bindings it points
+    // at a padding byte the game never writes, so it holds garbage
+    bool isDamageIgnored()
+    {
+        return m_ignoreDamage || m_fields->damageIgnored;
     }
 
     bool isLegal()
@@ -500,7 +515,6 @@ public:
         return !m_fields->isNoclip &&
                (!speedhackDetectionEnabled ||
                 !m_fields->isSpeedhack) &&
-               !m_isIgnoreDamageEnabled &&
-               !m_ignoreDamage;
+               !isDamageIgnored();
     }
 };

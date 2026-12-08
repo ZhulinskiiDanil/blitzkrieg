@@ -1,3 +1,7 @@
+# v2.4.1
+- Fixed attempts being ignored with the reason "Damage was ignored" for some players, so runs were not counted. The mod was reading a value the game no longer sets in 2.2091
+- Ignore Damage is still detected: an attempt is not counted when the option was on at any point of it
+
 # v2.4.0
 - Updated to Geometry Dash 2.2091 and Geode 6.1.0
 - The Blitzkrieg progression bar is shown in the new pause menu of 2.2091, under the progress bar of the game
