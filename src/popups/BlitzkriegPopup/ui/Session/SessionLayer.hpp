@@ -11,12 +11,14 @@
 #include "../../../../store/SessionStore/SessionStore.hpp"
 #include "../../../../ui/RectNode.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 enum class SessionView
 {
-  Attempts,
-  Days
+  Days,
+  Attempts
 };
 
 // Session tab: every attempt since the last reset,
@@ -56,7 +58,7 @@ private:
     PillButton button;
   };
 
-  SessionView m_view = SessionView::Attempts;
+  SessionView m_view = SessionView::Days;
   std::vector<ViewButton> m_viewButtons;
   // Summary and list of the attempts, hidden on Days
   CCNode *m_attemptsNode = nullptr;
@@ -101,3 +103,5 @@ public:
   static SessionLayer *create(GJGameLevel *level, const CCSize &size);
   bool init(GJGameLevel *level, const CCSize &size);
 };
+
+} // namespace blitz

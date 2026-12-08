@@ -1,3 +1,23 @@
+# v2.4.0
+- Updated to Geometry Dash 2.2091 and Geode 6.1.0
+- The Blitzkrieg progression bar is shown in the new pause menu of 2.2091, under the progress bar of the game
+- Changed how an attempt picks its run: it now goes to the run that starts nearest below the point where the attempt started. With runs 10-30, 20-30 and 30-40, an attempt 13-40 is counted for 10-30
+- The previous coverage rules are still available as the **Coverage-based run assignment** setting, off by default
+- Added a Session tab: a log of every attempt with the run it went to and the reason, export and reset
+- The Session tab opens on the Days view with the daily history of the profiles, the attempt log is one click away
+- The Session tab opens on **This Level** when the level has a linked profile
+- Added a Backups tab: profiles are backed up automatically and before they are deleted, imported or regenerated
+- Added a Goals tab with a daily goal and profile achievements. Goals are silent: no sounds and no notifications
+- Redesigned the Stage Graph: bar chart split by run, metric switch, summary cards, timeline view, remaining estimate, run tooltips and keyboard control
+- Reworked the Stage Browser with a stage slider, a visual header and run progress segments
+- Run cards of the same row in the Stage Browser have the same height: the shorter card stretches to the taller one instead of leaving an empty space
+- Improved the Profiles tab: the linked profile is highlighted, progress is shown, import reports its result
+- Added a **Current Level** button to Export Profiles that selects the profile linked to the level
+- Redesigned the navigation tabs of the popup
+- Streamer mode now also hides profile and level names in the Session tab and masks the name in Edit Profile, applies as soon as it is switched, and no longer breaks names that start with a non-Latin letter
+- Added a debug mode with detailed run assignment logs and a button that opens the logs folder
+- News: chips and buttons match the Backups tab, pinned news have a pin icon
+
 # v2.3.5
 - Added a popup to choose which profiles and data fields to include when exporting profile backups, instead of always exporting everything raw
 - Improved News card layout to support dynamic height and multi-line descriptions

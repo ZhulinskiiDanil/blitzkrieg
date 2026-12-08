@@ -5,9 +5,13 @@
 
 #include "../../../../events/SessionChangedEvent.hpp"
 #include "../../../../store/GlobalStore.hpp"
+#include "../../../../store/SessionStore/SessionSummary.hpp"
 #include "../../../../ui/Label.hpp"
 #include "../../../../utils/formatTimePlayed.hpp"
+#include "../../../../utils/getLevelKey.hpp"
 
+namespace blitz
+{
 namespace
 {
   const ccColor4B ACCENT_COLOR{255, 0, 82, 255};
@@ -15,22 +19,9 @@ namespace
   const ccColor4B CHIP_COLOR{36, 36, 36, 255};
   const ccColor4B LIST_COLOR{30, 30, 30, 255};
 
-  const char *LEVEL_FILTER_SAVE_KEY = "session-this-level-only";
-  const char *VIEW_SAVE_KEY = "session-view";
-
-  bool isCounted(AttemptOutcome outcome)
-  {
-    return outcome == AttemptOutcome::Counted ||
-           outcome == AttemptOutcome::CountedChecked ||
-           outcome == AttemptOutcome::RunPassed ||
-           outcome == AttemptOutcome::StageClosed;
-  }
-
-  bool isPassed(AttemptOutcome outcome)
-  {
-    return outcome == AttemptOutcome::RunPassed ||
-           outcome == AttemptOutcome::StageClosed;
-  }
+  // Holds a view the player picked. The earlier "session-view" was written on every
+  // open of the tab, so it says nothing about a choice and is not read anymore
+  const char *VIEW_SAVE_KEY = "session-picked-view";
 
   // Oct 05 18:40
   std::string formatSince(std::time_t time)
@@ -63,14 +54,10 @@ bool SessionLayer::init(GJGameLevel *level, const CCSize &size)
   m_size = size;
   this->setContentSize(size);
 
-  if (level)
-  {
-    m_levelId = level->m_levelID
-                    ? utils::numToString(level->m_levelID.value())
-                    : utils::numToString(EditorIDs::getID(level));
-  }
+  m_levelId = getLevelKey(level);
 
-  m_thisLevelOnly = Mod::get()->getSavedValue<bool>(LEVEL_FILTER_SAVE_KEY, true);
+  // "This level" starts on only when the level has a linked profile, the choice is not remembered
+  m_thisLevelOnly = level && GlobalStore::get()->getProfileByLevel(level) != nullptr;
 
   // ! --- Layout, top to bottom: switch and buttons, then the view --- !
   const float controlsY = m_size.height - TOP_PADDING - CONTROLS_HEIGHT / 2;
@@ -86,9 +73,10 @@ bool SessionLayer::init(GJGameLevel *level, const CCSize &size)
   drawList(listTop);
   rebuildList(false);
 
-  const auto savedView = Mod::get()->getSavedValue<std::string>(VIEW_SAVE_KEY, "attempts");
+  // Days first, until the player picks the attempts
+  const auto savedView = Mod::get()->getSavedValue<std::string>(VIEW_SAVE_KEY, "days");
 
-  applyView(savedView == "days" ? SessionView::Days : SessionView::Attempts);
+  applyView(savedView == "attempts" ? SessionView::Attempts : SessionView::Days);
 
   m_sessionChangedListener = SessionChangedEvent().listen(
       [this]()
@@ -204,8 +192,8 @@ void SessionLayer::drawViewSwitch(CCMenu *menu)
 {
   const float gap = 4.f;
   const std::tuple<SessionView, const char *, float> views[] = {
-      {SessionView::Attempts, "Attempts", 56.f},
       {SessionView::Days, "Days", 42.f},
+      {SessionView::Attempts, "Attempts", 56.f},
   };
 
   float x = 0.f;
@@ -239,8 +227,6 @@ void SessionLayer::applyView(SessionView view)
     m_daysNode->setVisible(false);
 
   updateViewButtons();
-
-  Mod::get()->setSavedValue<std::string>(VIEW_SAVE_KEY, days ? "days" : "attempts");
 }
 
 void SessionLayer::updateViewButtons()
@@ -260,8 +246,15 @@ void SessionLayer::onView(CCObject *sender)
 
   const auto view = static_cast<SessionView>(node->getTag());
 
-  if (view != m_view)
-    applyView(view);
+  if (view == m_view)
+    return;
+
+  applyView(view);
+
+  // Only a pick of the player is remembered
+  Mod::get()->setSavedValue<std::string>(
+      VIEW_SAVE_KEY,
+      view == SessionView::Days ? "days" : "attempts");
 }
 
 // The profile of this level, or every profile summed up
@@ -313,26 +306,13 @@ void SessionLayer::updateSummary(std::vector<SessionAttempt const *> const &atte
   m_summary->removeAllChildrenWithCleanup(true);
   m_summary->setScale(1.f);
 
-  int counted = 0;
-  int passed = 0;
-  float time = 0.f;
-
-  for (auto const *attempt : attempts)
-  {
-    if (isCounted(attempt->outcome))
-      counted++;
-
-    if (isPassed(attempt->outcome))
-      passed++;
-
-    time += std::max(0.f, attempt->duration);
-  }
+  const auto summary = summarizeAttempts(attempts);
 
   const std::string chips[] = {
-      fmt::format("{} <small>attempts</small>", attempts.size()),
-      fmt::format("{} <small>counted</small>", counted),
-      fmt::format("{} <small>passed</small>", passed),
-      formatTimePlayed(time),
+      fmt::format("{} <small>attempts</small>", summary.attempts),
+      fmt::format("{} <small>counted</small>", summary.counted),
+      fmt::format("{} <small>passed</small>", summary.passed),
+      formatTimePlayed(summary.timePlayed),
       fmt::format("<small>since</small> {}", formatSince(SessionStore::get()->getStartedAt())),
   };
 
@@ -378,6 +358,8 @@ void SessionLayer::drawList(float top)
   m_attemptsNode->addChild(background, -1);
 
   m_scroll = ScrollLayer::create({listSize.width - 8.f, listSize.height - 8.f});
+  // Geode v6 centers the anchor of a ScrollLayer, the layout here is from the bottom left
+  m_scroll->setAnchorPoint({0.f, 0.f});
   m_scroll->setPosition({SIDE_PADDING + 4.f, BOTTOM_PADDING + 4.f});
   m_scroll->m_contentLayer->setLayout(
       ColumnLayout::create()
@@ -531,8 +513,6 @@ void SessionLayer::onLevelFilter(CCObject *)
   m_thisLevelOnly = !m_thisLevelOnly;
   m_shownCount = ATTEMPTS_PAGE_SIZE;
 
-  Mod::get()->setSavedValue(LEVEL_FILTER_SAVE_KEY, m_thisLevelOnly);
-
   updateLevelFilterButton();
   queueRebuild(false);
 
@@ -562,7 +542,8 @@ void SessionLayer::onExport(CCObject *)
   const auto path = result.unwrap();
 
   Notification::create("Session log exported", NotificationIcon::Success)->show();
-  file::openFolder(path.parent_path());
+  if (auto parent = path.parent())
+    file::openFolder(*parent);
 }
 
 void SessionLayer::onReset(CCObject *)
@@ -590,3 +571,5 @@ void SessionLayer::onReset(CCObject *)
         SessionStore::get()->reset();
       });
 }
+
+} // namespace blitz

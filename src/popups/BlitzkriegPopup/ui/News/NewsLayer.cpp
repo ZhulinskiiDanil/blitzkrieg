@@ -7,6 +7,8 @@
 
 #include <ctime>
 
+namespace blitz
+{
 NewsLayer *NewsLayer::create(
     CCSize const &contentSize)
 {
@@ -85,6 +87,8 @@ bool NewsLayer::init(
 
     m_scroll =
         ScrollLayer::create(scrollSize);
+    // Geode v6 centers the anchor of a ScrollLayer, the layout here is from the bottom left
+    m_scroll->setAnchorPoint({0.f, 0.f});
 
     m_scroll->setPosition({
         padding.left + 4.f,
@@ -255,7 +259,7 @@ void NewsLayer::showMessage(
 }
 
 void NewsLayer::setNews(
-    std::vector<NewsItem> const &news)
+    std::vector<BlitzNewsItem> const &news)
 {
     if (!m_scroll)
         return;
@@ -378,3 +382,5 @@ bool NewsLayer::isNewsCacheFresh() const
     return age >= 0 &&
            age < CACHE_TTL_SECONDS;
 }
+
+} // namespace blitz

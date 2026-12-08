@@ -4,6 +4,8 @@
 
 #include <string>
 
+namespace blitz
+{
 // Sets the text and fits the label into maxWidth:
 // first shrinks it from scale down to minScale, and if it is still too wide,
 // cuts the text from the end and appends "...".
@@ -14,3 +16,5 @@ void fitLabelWidth(
     float maxWidth,
     float scale,
     float minScale);
+
+} // namespace blitz

@@ -1,6 +1,8 @@
 #include "./getMetaInfoFromStages.hpp"
 #include "./getFirstUncheckedStage.hpp"
 
+namespace blitz
+{
 StageMetaInfo getMetaInfoFromStages(std::vector<Stage> &stages)
 {
   int total = 0;
@@ -89,3 +91,5 @@ int getStageAttempts(Stage *stage)
 
   return res;
 }
+
+} // namespace blitz

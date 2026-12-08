@@ -4,6 +4,8 @@
 
 #include "../../../../utils/getKeybindText.hpp"
 
+namespace blitz
+{
 namespace
 {
   // Bottom center of a node in the space of another node
@@ -566,3 +568,5 @@ void StageListLayer::onNextStage()
 {
   switchStage(m_stageIndex + 1);
 }
+
+} // namespace blitz

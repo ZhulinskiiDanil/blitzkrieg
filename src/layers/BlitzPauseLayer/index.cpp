@@ -1,10 +1,16 @@
 #include "./index.hpp"
+#include "../../utils/getLevelKey.hpp"
+#include "../../utils/ui/findNodeByID.hpp"
+
+using namespace geode::prelude;
+using namespace blitz;
 
 void BlitzPauseLayer::customSetup()
 {
     PauseLayer::customSetup();
     auto level = PlayLayer::get()->m_level;
-    auto leftMenu = this->getChildByID("left-button-menu");
+    // Since 2.2091 the pause menu nodes live inside "main-layer", not in the layer itself
+    auto leftMenu = findNodeByID(this, "left-button-menu", "PauseLayer");
 
     auto modCircleLogo = CCSprite::create("logo-circle.png"_spr);
     auto modBtn = CCMenuItemExt::createSpriteExtra(modCircleLogo, [this](auto)
@@ -13,15 +19,28 @@ void BlitzPauseLayer::customSetup()
     modBtn->m_baseScale = modBtn->getScale();
 
     modBtn->setID("blitzkrieg-button");
-    leftMenu->addChild(modBtn);
-    leftMenu->updateLayout();
 
-    auto practiceModeBar = this->getChildByID("practice-progress-bar");
-    auto practiceModeLabel = this->getChildByID("practice-mode-label");
-    auto practiceModePercentage = this->getChildByID("practice-progress-label");
+    if (leftMenu)
+    {
+        leftMenu->addChild(modBtn);
+        leftMenu->updateLayout();
+    }
 
-    std::string levelId = level->m_levelID ? geode::utils::numToString(level->m_levelID.value()) : geode::utils::numToString(EditorIDs::getID(level));
-    replacePracticeBarWithProgression(levelId, practiceModeBar, practiceModeLabel, practiceModePercentage);
+    std::string levelId = getLevelKey(level);
+
+    // Two bars, normal and practice: only with the "legacy pause progress" option of the game
+    if (auto practiceModeBar = this->getChildByIDRecursive("practice-progress-bar"))
+    {
+        auto practiceModeLabel = this->getChildByIDRecursive("practice-mode-label");
+        auto practiceModePercentage = this->getChildByIDRecursive("practice-progress-label");
+
+        replacePracticeBarWithProgression(levelId, practiceModeBar, practiceModeLabel, practiceModePercentage);
+    }
+    // Since 2.2091 the default is one bar for the current mode. Platformers have no percentage
+    else if (level && !level->isPlatformer())
+    {
+        addProgressionBarToPause(levelId, findNodeByID(this, "progress-bar", "PauseLayer"));
+    }
 }
 
 void BlitzPauseLayer::onQuit(CCObject *sender)

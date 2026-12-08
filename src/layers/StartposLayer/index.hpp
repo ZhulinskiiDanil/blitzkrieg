@@ -6,15 +6,17 @@
 #include "../../utils/encodeURIComponent.hpp"
 #include "../../ui/RectNode.hpp"
 
-class StartPosLayer : public CCLayer,
+namespace blitz
+{
+class BlitzStartPosLayer : public CCLayer,
 											public SetIDPopupDelegate,
 											public LevelManagerDelegate,
 											public TableViewDataSource
 {
 public:
-	static StartPosLayer *create();
+	static BlitzStartPosLayer *create();
 	static CCScene *scene();
-	~StartPosLayer();
+	~BlitzStartPosLayer();
 
 protected:
 	GJListLayer *m_levelList;
@@ -71,3 +73,5 @@ protected:
 	void keyDown(cocos2d::enumKeyCodes, double d) override;
 	void keyBackClicked() override;
 };
+
+} // namespace blitz

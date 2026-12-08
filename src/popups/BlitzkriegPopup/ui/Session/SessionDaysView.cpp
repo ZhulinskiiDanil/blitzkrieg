@@ -7,6 +7,8 @@
 #include "../../../../utils/dateKey.hpp"
 #include "../../../../utils/formatTimePlayed.hpp"
 
+namespace blitz
+{
 namespace
 {
   constexpr std::time_t DAY = 24 * 60 * 60;
@@ -407,3 +409,5 @@ void SessionDaysView::update(float dt)
   if (index >= 0)
     select(index);
 }
+
+} // namespace blitz

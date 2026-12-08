@@ -4,6 +4,8 @@
 
 #include <utility>
 
+namespace blitz
+{
 // Returns true when "debug-mode" is enabled in the mod settings.
 bool isDebugMode();
 
@@ -25,3 +27,5 @@ namespace debugLog
       geode::log::warn(str, std::forward<Args>(args)...);
   }
 }
+
+} // namespace blitz

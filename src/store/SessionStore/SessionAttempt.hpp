@@ -9,6 +9,8 @@
 
 #include "../../utils/getOr.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // What happened to an attempt
@@ -87,13 +89,20 @@ struct SessionAttempt
 
 const char *getAttemptOutcomeName(AttemptOutcome outcome);
 
+} // namespace blitz
+
+// matjson looks for Serialize<T> in its own namespace,
+// so the specializations stay outside blitz and name its types in full
+
 // ! --- Serialization --- !
 
 template <>
-struct matjson::Serialize<AttemptCandidate>
+struct matjson::Serialize<blitz::AttemptCandidate>
 {
-  static geode::Result<AttemptCandidate> fromJson(matjson::Value const &value)
+  static geode::Result<blitz::AttemptCandidate> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     return geode::Ok(AttemptCandidate{
         .rangeId = getOr<std::string>(value, "rangeId", ""),
         .from = getOr<float>(value, "from", 0.f),
@@ -105,7 +114,7 @@ struct matjson::Serialize<AttemptCandidate>
         .selected = getOr<bool>(value, "selected", false)});
   }
 
-  static matjson::Value toJson(AttemptCandidate const &c)
+  static matjson::Value toJson(blitz::AttemptCandidate const &c)
   {
     auto obj = matjson::Value::object();
     obj["rangeId"] = c.rangeId;
@@ -121,10 +130,12 @@ struct matjson::Serialize<AttemptCandidate>
 };
 
 template <>
-struct matjson::Serialize<SessionAttempt>
+struct matjson::Serialize<blitz::SessionAttempt>
 {
-  static geode::Result<SessionAttempt> fromJson(matjson::Value const &value)
+  static geode::Result<blitz::SessionAttempt> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     SessionAttempt a;
     a.id = getOr<std::uint64_t>(value, "id", 0);
     a.levelId = getOr<std::string>(value, "levelId", "");
@@ -156,8 +167,10 @@ struct matjson::Serialize<SessionAttempt>
     return geode::Ok(a);
   }
 
-  static matjson::Value toJson(SessionAttempt const &a)
+  static matjson::Value toJson(blitz::SessionAttempt const &a)
   {
+    using namespace blitz;
+
     auto candidates = matjson::Value::array();
 
     for (auto const &c : a.candidates)

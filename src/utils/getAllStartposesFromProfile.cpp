@@ -1,5 +1,7 @@
 #include "./getAllStartposesFromProfile.hpp"
 
+namespace blitz
+{
 std::vector<float> getAllStartposesFromProfile(const Profile &profile)
 {
   std::vector<float> startposes;
@@ -17,3 +19,5 @@ std::vector<float> getAllStartposesFromProfile(const Profile &profile)
 
   return startposes;
 }
+
+} // namespace blitz

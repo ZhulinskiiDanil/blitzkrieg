@@ -1,5 +1,7 @@
 #include "index.hpp"
 
+namespace blitz
+{
 EditStartPosPopup *EditStartPosPopup::create(float startpos, std::function<void(float, float)> callback)
 {
   auto ret = new EditStartPosPopup();
@@ -105,3 +107,5 @@ void EditStartPosPopup::onSave(CCObject *)
         ->show();
   }
 }
+
+} // namespace blitz

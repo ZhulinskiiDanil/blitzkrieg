@@ -11,12 +11,17 @@
 #include "../../../../../utils/generateBackupFilename.hpp"
 #include "../../../../../utils/filterProfileForExport.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class WhiteListExport : public geode::Popup
 {
 private:
   std::vector<Profile> m_profiles;
+
+  // The level the popup was opened from, can be null
+  GJGameLevel *m_level = nullptr;
 
   // Parallel to m_profiles, index == CCMenuItemToggler tag
   std::vector<bool> m_selected;
@@ -49,6 +54,7 @@ private:
   void onToggleProfile(CCObject *sender);
   void onSelectAll(CCObject *sender);
   void onDeselectAll(CCObject *sender);
+  void onCurrentLevel(CCObject *sender);
 
   void onToggleSecrets(CCObject *sender);
   void onToggleProgression(CCObject *sender);
@@ -58,8 +64,10 @@ private:
   void onExport(CCObject *sender);
   void onCancel(CCObject *sender);
 
-  bool init(std::vector<Profile> const &profiles);
+  bool init(std::vector<Profile> const &profiles, GJGameLevel *level);
 
 public:
-  static WhiteListExport *create(std::vector<Profile> const &profiles);
+  static WhiteListExport *create(std::vector<Profile> const &profiles, GJGameLevel *level = nullptr);
 };
+
+} // namespace blitz

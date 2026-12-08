@@ -1,5 +1,3 @@
-#include <fstream>
-#include <sstream>
 #include <utility>
 
 #include <Geode/utils/file.hpp>
@@ -8,19 +6,13 @@
 
 #include "selectJsonFile.hpp"
 
+namespace blitz
+{
 using namespace geode;
 
-static std::string readFileToString(const std::filesystem::path &path)
+static std::string readFileToString(asp::fs::PathView path)
 {
-    std::ifstream file(path, std::ios::binary);
-
-    if (!file.is_open())
-        return {};
-
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-
-    return buffer.str();
+    return geode::utils::file::readString(path).unwrapOrDefault();
 }
 
 void selectJsonFile(std::function<void(std::string)> callback)
@@ -67,3 +59,5 @@ void selectJsonFile(std::function<void(std::string)> callback)
             callback(std::move(content));
         });
 }
+
+} // namespace blitz

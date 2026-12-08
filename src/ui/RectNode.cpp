@@ -1,5 +1,7 @@
 #include "RectNode.hpp"
 
+namespace blitz
+{
 RectNode *RectNode::create(CCSize size,
                            ccColor4F color,
                            float radius)
@@ -180,3 +182,5 @@ void RectNode::redraw()
       0.f,
       {0.f, 0.f, 0.f, 0.f});
 }
+
+} // namespace blitz

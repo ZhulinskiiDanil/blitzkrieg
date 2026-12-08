@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <string>
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 matjson::Value generateStages(std::vector<float> sps)
@@ -84,3 +86,5 @@ matjson::Value generateStages(std::vector<float> sps)
 
   return matjson::Serialize<std::vector<Stage>>::toJson(stages);
 }
+
+} // namespace blitz

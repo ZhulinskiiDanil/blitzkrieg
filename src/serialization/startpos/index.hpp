@@ -7,14 +7,17 @@
 #include "./GetLevelsResponse.hpp"
 #include "../../utils/getOr.hpp"
 
-using namespace geode::prelude;
+// matjson looks for Serialize<T> in its own namespace,
+// so the specializations stay outside blitz and name its types in full
 
 // ! --- StartPosLevel ---- !
 template <>
-struct matjson::Serialize<StartPosLevel>
+struct matjson::Serialize<blitz::StartPosLevel>
 {
-  static geode::Result<StartPosLevel> fromJson(matjson::Value const &value)
+  static geode::Result<blitz::StartPosLevel> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     return geode::Ok(StartPosLevel{
         .id = getOr<int>(value, "id", -1),
         .levelId = getOr<int>(value, "level_id", -1),
@@ -25,7 +28,7 @@ struct matjson::Serialize<StartPosLevel>
         .createdAt = getOr<std::string>(value, "created_at", "")});
   }
 
-  static matjson::Value toJson(StartPosLevel const &glr)
+  static matjson::Value toJson(blitz::StartPosLevel const &glr)
   {
     auto obj = matjson::Value::object();
     obj["id"] = glr.id;
@@ -40,10 +43,12 @@ struct matjson::Serialize<StartPosLevel>
 };
 
 template <>
-struct matjson::Serialize<std::vector<StartPosLevel>>
+struct matjson::Serialize<std::vector<blitz::StartPosLevel>>
 {
-  static geode::Result<std::vector<StartPosLevel>> fromJson(matjson::Value const &value)
+  static geode::Result<std::vector<blitz::StartPosLevel>> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     std::vector<StartPosLevel> result;
     if (value.isArray())
     {
@@ -55,7 +60,7 @@ struct matjson::Serialize<std::vector<StartPosLevel>>
     return geode::Ok(result);
   }
 
-  static matjson::Value toJson(std::vector<StartPosLevel> const &levels)
+  static matjson::Value toJson(std::vector<blitz::StartPosLevel> const &levels)
   {
     auto arr = matjson::Value::array();
     for (auto const &l : levels)
@@ -66,10 +71,12 @@ struct matjson::Serialize<std::vector<StartPosLevel>>
 
 // ! --- PaginationResponse --- !
 template <typename T>
-struct matjson::Serialize<PaginationResponse<T>>
+struct matjson::Serialize<blitz::PaginationResponse<T>>
 {
-  static geode::Result<PaginationResponse<T>> fromJson(matjson::Value const &value)
+  static geode::Result<blitz::PaginationResponse<T>> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     return geode::Ok(PaginationResponse{
         .data = getOr<T>(value, "data", {}),
         .page = getOr<int>(value, "page", 0),
@@ -77,7 +84,7 @@ struct matjson::Serialize<PaginationResponse<T>>
         .total = getOr<int>(value, "total", 0)});
   }
 
-  static matjson::Value toJson(PaginationResponse<T> const &glr)
+  static matjson::Value toJson(blitz::PaginationResponse<T> const &glr)
   {
     auto obj = matjson::Value::object();
     obj["data"] = glr.data;

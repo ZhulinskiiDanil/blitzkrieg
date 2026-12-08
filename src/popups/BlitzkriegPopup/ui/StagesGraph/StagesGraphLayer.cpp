@@ -5,6 +5,8 @@
 #include "../../../../utils/formatTimePlayed.hpp"
 #include "../../../../utils/getKeybindText.hpp"
 
+namespace blitz
+{
 namespace
 {
   const ccColor4B ACCENT_COLOR{255, 0, 82, 255};
@@ -617,3 +619,5 @@ void StagesGraphLayer::onOpenProfilesBtn(CCObject *)
   if (onOpenProfiles)
     onOpenProfiles();
 }
+
+} // namespace blitz

@@ -1,5 +1,7 @@
 #include "./fitLabelWidth.hpp"
 
+namespace blitz
+{
 void fitLabelWidth(
     cocos2d::CCLabelBMFont *label,
     std::string const &text,
@@ -38,3 +40,5 @@ void fitLabelWidth(
       return;
   }
 }
+
+} // namespace blitz

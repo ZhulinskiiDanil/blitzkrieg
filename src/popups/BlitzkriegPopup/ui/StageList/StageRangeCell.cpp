@@ -4,81 +4,10 @@
 #include <cmath>
 #include <ctime>
 
-#include "../../../../utils/formatCompletedAt.hpp"
+#include "StageRangeMeta.hpp"
 
-namespace
+namespace blitz
 {
-    std::string formatCount(
-        int count,
-        std::string_view singular,
-        std::string_view plural)
-    {
-        return fmt::format(
-            "{} <small>{}</small>",
-            count,
-            count == 1 ? singular : plural);
-    }
-
-    std::string formatPercentage(float value)
-    {
-        const int hundredths =
-            static_cast<int>(std::round(value * 100.f));
-
-        const int whole = hundredths / 100;
-        const int decimal = std::abs(hundredths % 100);
-
-        return fmt::format(
-            "{}<small>.{:02d}%</small>",
-            whole,
-            decimal);
-    }
-
-    std::string formatRun(float from, float to)
-    {
-        return fmt::format(
-            "{} - {}",
-            formatPercentage(from),
-            formatPercentage(to));
-    }
-
-    float runLength(float from, float to)
-    {
-        return std::abs(to - from);
-    }
-
-    std::string compactNote(std::string note)
-    {
-        std::replace(note.begin(), note.end(), '\n', ' ');
-        std::replace(note.begin(), note.end(), '\r', ' ');
-
-        // In characters, not bytes
-        constexpr std::size_t maxLength = 42;
-        std::size_t length = 0;
-
-        for (std::size_t i = 0; i < note.size(); ++i)
-        {
-            // Continuation bytes of a UTF-8 character are not counted
-            if ((static_cast<unsigned char>(note[i]) & 0xC0) == 0x80)
-                continue;
-
-            if (length == maxLength)
-            {
-                // Cut on a character boundary, bitmap fonts have no ellipsis glyph
-                note.erase(i);
-
-                while (!note.empty() && note.back() == ' ')
-                    note.pop_back();
-
-                return note + "...";
-            }
-
-            ++length;
-        }
-
-        return note;
-    }
-}
-
 StageRangeCell *StageRangeCell::create(
     Range *range,
     GJGameLevel *level,
@@ -213,7 +142,7 @@ bool StageRangeCell::init(
     updateExpandButton();
 
     m_table = MetaTable::create(
-        buildMetaData(),
+        m_range ? buildRangeMetaData(*m_range) : std::vector<MetaData>{},
         m_head->getContentWidth(),
         {5, 5, 5, 5});
 
@@ -226,181 +155,12 @@ bool StageRangeCell::init(
     return true;
 }
 
-std::vector<MetaData>
-StageRangeCell::buildMetaData() const
-{
-    if (!m_range)
-        return {};
-
-    const bool isCompleted =
-        m_range->checked;
-
-    const bool isAutoClosed =
-        isCompleted &&
-        m_range->automaticallyClosed;
-
-    const bool isManualClosed =
-        isCompleted &&
-        !isAutoClosed &&
-        m_range->attemptsToComplete <= 0;
-
-    const bool hasFirstClear =
-        m_range->firstRunFrom >= 0.f &&
-        m_range->firstRunTo > 0.f;
-
-    const bool hasBestRun =
-        m_range->bestRunFrom >= 0.f &&
-        m_range->bestRunTo > 0.f;
-
-    const std::string activity =
-        fmt::format(
-            "{} / {}",
-            formatCount(
-                m_range->attempts,
-                "attempt",
-                "attempts"),
-            formatTimePlayed(
-                m_range->timePlayed));
-
-    const std::string firstClear =
-        hasFirstClear
-            ? formatRun(
-                  m_range->firstRunFrom,
-                  m_range->firstRunTo)
-            : "<small>None</small>";
-
-    std::string bestRun =
-        hasBestRun
-            ? formatRun(
-                  m_range->bestRunFrom,
-                  m_range->bestRunTo)
-            : "<small>None</small>";
-
-    if (hasBestRun)
-    {
-        bestRun += fmt::format(
-            " <small>+{:.2f}%</small>",
-            runLength(
-                m_range->bestRunFrom,
-                m_range->bestRunTo));
-    }
-
-    std::vector<MetaData> data;
-
-    data.push_back({
-        "Activity:",
-        activity,
-    });
-
-    data.push_back({
-        "First Clear:",
-        firstClear,
-    });
-
-    data.push_back({
-        "Best Run:",
-        bestRun,
-    });
-
-    if (isManualClosed)
-    {
-        data.push_back({
-            "Status:",
-            "<small>Manually closed</small>",
-        });
-    }
-    else if (isAutoClosed)
-    {
-        data.push_back({
-            "Status:",
-            "<small>Automatically closed</small>",
-        });
-    }
-    else if (!isCompleted)
-    {
-        data.push_back({
-            "Status:",
-            "<small>Not completed</small>",
-        });
-    }
-    else
-    {
-        data.push_back({
-            "Clear Attempts:",
-            fmt::format(
-                "<small>in</small> {}",
-                formatCount(
-                    m_range->attemptsToComplete,
-                    "attempt",
-                    "attempts")),
-        });
-
-        data.push_back({
-            "Passes:",
-            formatCount(
-                m_range->completionCounter,
-                "pass",
-                "passes"),
-        });
-
-        if (m_range->attempts > 0)
-        {
-            const float passRate =
-                100.f *
-                static_cast<float>(
-                    m_range->completionCounter) /
-                static_cast<float>(
-                    m_range->attempts);
-
-            data.push_back({
-                "Pass Rate:",
-                fmt::format(
-                    "{:.1f}<small>%</small> "
-                    "<small>({}/{})</small>",
-                    passRate,
-                    m_range->completionCounter,
-                    m_range->attempts),
-            });
-        }
-    }
-
-    if (const auto completedAt =
-            formatCompletedAt(
-                m_range->completedAt);
-        !completedAt.empty())
-    {
-        data.push_back({
-            "Completed:",
-            fmt::format(
-                "<small>{}</small>",
-                completedAt),
-        });
-    }
-
-    if (!m_range->note.empty())
-    {
-        data.push_back({
-            "Note:",
-            fmt::format(
-                "<small>{}</small>",
-                compactNote(
-                    m_range->note)),
-        });
-    }
-
-    std::reverse(
-        data.begin(),
-        data.end());
-
-    return data;
-}
-
 void StageRangeCell::updateMetaTable()
 {
     if (!m_table)
         return;
 
-    m_table->setData(buildMetaData());
+    m_table->setData(m_range ? buildRangeMetaData(*m_range) : std::vector<MetaData>{});
     updateMetaContent();
 }
 
@@ -417,7 +177,19 @@ void StageRangeCell::updateLayoutWrapper(
     const auto oldContentSize =
         m_content->getContentSize();
 
+    // The content alone first, then the stretch to the height of the row
+    auto *layout = static_cast<AxisLayout *>(m_content->getLayout());
+
+    layout->setAutoGrowAxis(1.f);
     m_content->updateLayout();
+
+    m_naturalHeight = m_content->getContentHeight();
+
+    if (m_minHeight > m_naturalHeight)
+    {
+        layout->setAutoGrowAxis(m_minHeight);
+        m_content->updateLayout();
+    }
 
     const auto newContentSize =
         m_content->getContentSize();
@@ -1027,6 +799,21 @@ void StageRangeCell::setExpanded(
     }
 }
 
+void StageRangeCell::setMinHeight(
+    float height,
+    bool animated)
+{
+    if (std::abs(m_minHeight - height) < .01f)
+        return;
+
+    m_minHeight = height;
+
+    // The table may still be shown for the collapse animation,
+    // the height is measured with it as it will end up
+    updateMetaContent();
+    updateLayoutWrapper(!animated);
+}
+
 void StageRangeCell::setDisabled(bool disabled)
 {
     m_disabled = disabled;
@@ -1070,3 +857,5 @@ void StageRangeCell::flash(float delay)
         CCRemoveSelf::create(),
         nullptr));
 }
+
+} // namespace blitz

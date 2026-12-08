@@ -4,6 +4,8 @@
 
 #include "../serialization/profile/index.hpp"
 
+namespace blitz
+{
 // Aggregated progress of a profile, used by the profiles list.
 // Uses the same definitions as getMetaInfoFromStages, but allocates nothing.
 struct ProfileSummary
@@ -33,3 +35,5 @@ struct ProfileSummary
 };
 
 ProfileSummary getProfileSummary(Profile const &profile);
+
+} // namespace blitz

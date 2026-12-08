@@ -16,8 +16,12 @@
 #include "./store/BackupStore/BackupStore.hpp"
 #include "./store/Achievements/Achievements.hpp"
 #include "./utils/playSfx.hpp"
+#include "./utils/getLevelKey.hpp"
+#include "./store/Settings.hpp"
 
 using namespace geode::prelude;
+using namespace blitz;
+
 
 $on_mod(Loaded)
 {
@@ -35,8 +39,6 @@ class $modify(BlitzPlayLayer, PlayLayer)
         async::TaskHolder<utils::web::WebResponse> m_task;
 
         CCObject *firstIgnoredDamageObject = nullptr;
-
-        std::vector<Profile> profiles;
 
         bool hasRespawned = false;
         bool isNoclip = false;
@@ -74,9 +76,9 @@ class $modify(BlitzPlayLayer, PlayLayer)
     }
 
 public:
-    bool init(GJGameLevel *level, bool p1, bool p2)
+    bool init(GJGameLevel *level, bool dontCreateObjects)
     {
-        if (!PlayLayer::init(level, p1, p2))
+        if (!PlayLayer::init(level, dontCreateObjects))
             return false;
 
         prepareSfx();
@@ -95,7 +97,7 @@ public:
 
                 auto req = utils::web::WebRequest()
                                .bodyMultipart(form)
-                               .timeout(std::chrono::seconds(15))
+                               .timeout(asp::Duration::fromSecs(15))
                                .post(webhook);
 
                 m_fields->m_task.spawn(
@@ -109,15 +111,13 @@ public:
                 return ListenerResult::Propagate;
             });
 
-        m_fields->profiles = GlobalStore::get()->getProfiles();
         return true;
     }
 
     void postUpdate(float dt)
     {
         if (
-            Mod::get()->getSettingValue<bool>(
-                "enable-speedhack-detection"))
+            settings::isSpeedhackDetectionEnabled())
         {
             checkSpeedhack(dt);
         }
@@ -185,14 +185,12 @@ public:
         if (!currentProfile)
             return;
 
-        const bool ignorePractice = Mod::get()->getSettingValue<bool>("ignore-practice-mode");
+        const bool ignorePractice = settings::isPracticeModeIgnored();
         const auto timePlayedForAttempt = m_fields->attEndTime - m_fields->attStartTime;
 
         // ! --- Session log entry --- !
         SessionAttempt report;
-        report.levelId = m_level->m_levelID
-                             ? utils::numToString(m_level->m_levelID.value())
-                             : utils::numToString(EditorIDs::getID(m_level));
+        report.levelId = getLevelKey(m_level);
         report.levelName = m_level->m_levelName;
         report.profileId = currentProfile->id;
         report.profileName = currentProfile->profileName;
@@ -216,17 +214,13 @@ public:
         {
             int res = GlobalStore::get()->checkRun(currentProfile->id, timePlayedForAttempt, &report);
 
-            // ! An achievement or the daily goal takes over the run sound
+            // ! Goals are silent: achievements are only recorded, the Goals tab shows them
             const auto unlocked = updateAchievements(*currentProfile);
 
             if (!unlocked.empty())
                 GlobalStore::get()->updateProfile(*currentProfile);
 
-            const bool goalReached = checkDailyGoalReached();
-
-            if (!unlocked.empty() || goalReached)
-                playSfx(SfxKind::Achievement);
-            else if (res != -1)
+            if (res != -1)
                 playSfx(res ? SfxKind::Stage : SfxKind::Progress);
         }
 
@@ -296,15 +290,6 @@ public:
         resetSpeedhackSamples();
 
         GlobalStore::get()->resetRun();
-    }
-
-    Profile *getProfileByName(const std::string &name)
-    {
-        for (auto &profile : m_fields->profiles)
-            if (profile.profileName == name)
-                return &profile;
-
-        return nullptr;
     }
 
     void prepareSpeedhackDetection()
@@ -510,8 +495,7 @@ public:
     bool isLegal()
     {
         const bool speedhackDetectionEnabled =
-            Mod::get()->getSettingValue<bool>(
-                "enable-speedhack-detection");
+            settings::isSpeedhackDetectionEnabled();
 
         return !m_fields->isNoclip &&
                (!speedhackDetectionEnabled ||

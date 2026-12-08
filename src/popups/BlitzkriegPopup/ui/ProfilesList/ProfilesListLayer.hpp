@@ -15,6 +15,8 @@
 #include "../../../../utils/selectJsonFile.hpp"
 #include "../../../../utils/findStartposesFromCurrentLevel.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class ProfilesListLayer : public CCLayer
@@ -63,3 +65,5 @@ public:
   void scrollToTop();
   ScrollLayer *getScrollLayer() const { return m_scroll; }
 };
+
+} // namespace blitz

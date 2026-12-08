@@ -5,7 +5,10 @@
 #include <Geode/binding/GameManager.hpp>
 
 #include <cstring>
+#include "../store/Settings.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 namespace
@@ -33,10 +36,10 @@ namespace
   // A custom file when custom sounds are on and it is set, the bundled one otherwise
   std::string getSoundPath(const char *settingKey, const char *bundled)
   {
-    const auto custom = Mod::get()->getSettingValue<std::filesystem::path>(settingKey);
+    const auto custom = Mod::get()->getSettingValue<asp::fs::Path>(settingKey);
 
     if (Mod::get()->getSettingValue<bool>("sfx-use-custom-sounds") && !custom.empty())
-      return geode::utils::string::pathToString(custom);
+      return custom.string();
 
     return fmt::format("{}/{}", Mod::get()->getResourcesDir(), bundled);
   }
@@ -52,7 +55,7 @@ void prepareSfx()
 
 void playSfx(SfxKind kind)
 {
-  if (Mod::get()->getSettingValue<bool>("disable-run-notification-sound"))
+  if (settings::isRunNotificationSoundDisabled())
     return;
 
   prepareSfx();
@@ -63,10 +66,6 @@ void playSfx(SfxKind kind)
   {
   case SfxKind::Stage:
     path = getSoundPath("sfx-stage-path", "stage_complete.mp3");
-    break;
-  case SfxKind::Achievement:
-    // The stage sound unless an achievement sound is chosen
-    path = getSoundPath("sfx-achievement-path", "stage_complete.mp3");
     break;
   default:
     path = getSoundPath("sfx-progress-path", "progress_complete.mp3");
@@ -98,3 +97,5 @@ void playSfx(SfxKind kind)
   if (auto played = system->playSound(sound, sfxGroup, false, &channel); played != FMOD_OK)
     log::info("FMOD ERROR STARTING AUDIO: {}", static_cast<int>(played));
 }
+
+} // namespace blitz

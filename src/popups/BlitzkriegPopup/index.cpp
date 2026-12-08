@@ -4,7 +4,10 @@
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
 
 #include "../../events/StageSwitchedEvent.hpp"
+#include "../../utils/getLevelKey.hpp"
 
+namespace blitz
+{
 BlitzkriegPopup *BlitzkriegPopup::create(GJGameLevel *level)
 {
   BlitzkriegPopup *ret = new BlitzkriegPopup();
@@ -29,7 +32,7 @@ bool BlitzkriegPopup::init(GJGameLevel *level)
   if (!Mod::get()->hasSavedValue("hide-stage-completed-runs-enabled"))
     Mod::get()->setSavedValue("hide-stage-completed-runs-enabled", false);
 
-  std::string levelId = level->m_levelID ? utils::numToString(level->m_levelID.value()) : utils::numToString(EditorIDs::getID(level));
+  std::string levelId = getLevelKey(level);
 
   this->m_level = level;
   this->m_levelId = levelId;
@@ -383,7 +386,8 @@ void BlitzkriegPopup::drawTabs()
   m_mainLayer->addChild(tabsNode);
 
   // ! --- Options Button --- !
-  CCNode *m = m_closeBtn->getParent();
+  // Since Geode v6 the close button is not inside a menu, menu items go to m_buttonMenu
+  CCNode *m = m_buttonMenu;
   CCSprite *settingsSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn_001.png");
   settingsSpr->setScale(0.8f);
 
@@ -551,3 +555,5 @@ void BlitzkriegPopup::onSettingsButton(CCObject *)
 {
   geode::openSettingsPopup(Mod::get(), false);
 }
+
+} // namespace blitz

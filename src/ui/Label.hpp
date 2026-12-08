@@ -1,6 +1,9 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
+
+namespace blitz
+{
 using namespace geode::prelude;
 
 class UILabel : public CCLayer
@@ -46,3 +49,5 @@ public:
   void setFontSize(float fontSize);
   void setVariant(Variant variant);
 };
+
+} // namespace blitz

@@ -11,6 +11,8 @@
 #include "../../../../ui/RectNode.hpp"
 #include "../../../../store/GlobalStore.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class StagesGraphLayer : public CCLayer
@@ -76,3 +78,5 @@ public:
   static StagesGraphLayer *create(GJGameLevel *level, const CCSize &contentSize);
   bool init(GJGameLevel *level, const CCSize &contentSize);
 };
+
+} // namespace blitz

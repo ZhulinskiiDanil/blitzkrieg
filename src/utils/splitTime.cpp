@@ -1,5 +1,7 @@
 #include "splitTime.hpp"
 
+namespace blitz
+{
 TimeParts splitTime(double seconds)
 {
   int total = static_cast<int>(seconds);
@@ -12,3 +14,5 @@ TimeParts splitTime(double seconds)
 
   return t;
 }
+
+} // namespace blitz

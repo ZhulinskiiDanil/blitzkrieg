@@ -2,6 +2,8 @@
 
 #include <string>
 
+namespace blitz
+{
 struct StartPosLevel
 {
     int id;
@@ -12,3 +14,5 @@ struct StartPosLevel
     std::string updatedAt;
     std::string createdAt;
 };
+
+} // namespace blitz

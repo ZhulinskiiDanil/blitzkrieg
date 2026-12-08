@@ -12,6 +12,8 @@
 #include "../../../../serialization/profile/index.hpp"
 #include "../../../../store/GlobalStore.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 enum StageListSortBy
@@ -26,7 +28,8 @@ struct StagePageOptions
   bool hideCompletedRuns = false;
 };
 
-// One stage of the Stage Browser: a scrollable grid of runs.
+// One stage of the Stage Browser: a scrollable grid of runs, two in a row.
+// The cards of a row have the same height: the shorter one stretches to the taller.
 // StageListLayer keeps three pages (previous, current, next) and slides between them.
 class StagePage : public CCNode
 {
@@ -95,3 +98,5 @@ public:
   // -1 when the page is empty
   int getStageIndex() const { return m_stageIndex; }
 };
+
+} // namespace blitz

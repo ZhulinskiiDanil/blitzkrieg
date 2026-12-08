@@ -4,6 +4,8 @@
 
 #include "../../events/SessionChangedEvent.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 namespace
@@ -51,7 +53,7 @@ SessionStore::SessionStore()
     m_startedAt = std::time(nullptr);
 }
 
-std::filesystem::path SessionStore::getPath() const
+asp::fs::Path SessionStore::getPath() const
 {
   return Mod::get()->getSaveDir() / "session.json";
 }
@@ -144,15 +146,12 @@ void SessionStore::reset()
 
 // ! --- Export --- !
 
-geode::Result<std::filesystem::path> SessionStore::exportToFile() const
+geode::Result<asp::fs::Path> SessionStore::exportToFile() const
 {
   const auto dir = Mod::get()->getSaveDir() / "session-logs";
 
-  std::error_code ec;
-  std::filesystem::create_directories(dir, ec);
-
-  if (ec)
-    return geode::Err(fmt::format("Failed to create {}: {}", geode::utils::string::pathToString(dir), ec.message()));
+  if (auto result = asp::fs::createDirAll(dir); result.isErr())
+    return geode::Err(fmt::format("Failed to create {}: {}", dir.string(), result.unwrapErr().message()));
 
   const auto now = std::time(nullptr);
   const auto name = "session-" + formatTime(now, "%Y%m%d-%H%M%S");
@@ -247,3 +246,5 @@ geode::Result<std::filesystem::path> SessionStore::exportToFile() const
 
   return geode::Ok(textPath);
 }
+
+} // namespace blitz

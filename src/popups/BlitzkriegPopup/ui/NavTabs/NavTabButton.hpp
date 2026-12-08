@@ -4,6 +4,8 @@
 
 #include <functional>
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // Navigation tab of BlitzkriegPopup.
@@ -88,3 +90,5 @@ private:
   float m_animationTime = 0.f;
   bool m_animating = false;
 };
+
+} // namespace blitz

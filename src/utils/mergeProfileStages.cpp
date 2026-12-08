@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+namespace blitz
+{
 static bool sameRange(const Range &a, const Range &b)
 {
   const float eps = 0.01f;
@@ -81,3 +83,5 @@ std::vector<Stage> mergeProfileStages(
 
   return result;
 }
+
+} // namespace blitz

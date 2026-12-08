@@ -3,6 +3,8 @@
 #include "../serialization/profile/index.hpp"
 #include "./isStageDeepChecked.hpp"
 
+namespace blitz
+{
 struct StageMetaInfo
 {
   int total;                            // amount of stages that has at least one range.consider == true
@@ -25,3 +27,5 @@ std::vector<Stage *> getConsideredStages(std::vector<Stage> &stages);
 
 float getStagePlaytime(Stage *stage);
 int getStageAttempts(Stage *stage);
+
+} // namespace blitz

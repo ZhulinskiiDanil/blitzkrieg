@@ -16,6 +16,8 @@
 #include "../../../../serialization/profile/index.hpp"
 #include "../../../../store/GlobalStore.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class StageListLayer : public CCLayer
@@ -117,3 +119,5 @@ public:
   int getStageIndex() const { return m_stageIndex; }
   int getStagesCount() const { return static_cast<int>(getStages().size()); }
 };
+
+} // namespace blitz

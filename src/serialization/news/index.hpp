@@ -10,16 +10,19 @@
 
 #include "../../utils/getOr.hpp"
 
-using namespace geode::prelude;
+// matjson looks for Serialize<T> in its own namespace,
+// so the specializations stay outside blitz and name its types in full
 
 // ! --- NewsAction --- !
 
 template <>
-struct matjson::Serialize<NewsAction>
+struct matjson::Serialize<blitz::NewsAction>
 {
-  static geode::Result<NewsAction> fromJson(
+  static geode::Result<blitz::NewsAction> fromJson(
       matjson::Value const &value)
   {
+    using namespace blitz;
+
     NewsAction action;
 
     action.label =
@@ -44,8 +47,10 @@ struct matjson::Serialize<NewsAction>
   }
 
   static matjson::Value toJson(
-      NewsAction const &action)
+      blitz::NewsAction const &action)
   {
+    using namespace blitz;
+
     auto object =
         matjson::Value::object();
 
@@ -63,15 +68,17 @@ struct matjson::Serialize<NewsAction>
   }
 };
 
-// ! --- NewsItem --- !
+// ! --- BlitzNewsItem --- !
 
 template <>
-struct matjson::Serialize<NewsItem>
+struct matjson::Serialize<blitz::BlitzNewsItem>
 {
-  static geode::Result<NewsItem> fromJson(
+  static geode::Result<blitz::BlitzNewsItem> fromJson(
       matjson::Value const &value)
   {
-    NewsItem news;
+    using namespace blitz;
+
+    BlitzNewsItem news;
 
     news.id =
         getOr<std::string>(
@@ -135,8 +142,10 @@ struct matjson::Serialize<NewsItem>
   }
 
   static matjson::Value toJson(
-      NewsItem const &news)
+      blitz::BlitzNewsItem const &news)
   {
+    using namespace blitz;
+
     auto object =
         matjson::Value::object();
 
@@ -178,11 +187,13 @@ struct matjson::Serialize<NewsItem>
 // ! --- GetNewsResponse --- !
 
 template <>
-struct matjson::Serialize<GetNewsResponse>
+struct matjson::Serialize<blitz::GetNewsResponse>
 {
-  static geode::Result<GetNewsResponse> fromJson(
+  static geode::Result<blitz::GetNewsResponse> fromJson(
       matjson::Value const &value)
   {
+    using namespace blitz;
+
     GetNewsResponse response;
 
     auto dataValue =
@@ -200,7 +211,7 @@ struct matjson::Serialize<GetNewsResponse>
          dataValue.unwrap())
     {
       auto newsResult =
-          item.as<NewsItem>();
+          item.as<BlitzNewsItem>();
 
       if (newsResult.isErr())
       {

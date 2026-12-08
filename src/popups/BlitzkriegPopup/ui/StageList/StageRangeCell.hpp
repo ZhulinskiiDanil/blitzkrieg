@@ -22,6 +22,8 @@
 
 #include "MetaTable.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class StageRangeCell : public CCLayer
@@ -57,6 +59,11 @@ private:
   bool m_isCurrent = false;
   bool m_isExpanded = false;
 
+  // Height of the content alone
+  float m_naturalHeight = 0.f;
+  // The card is at least this tall: a short card stretches to the height of its row
+  float m_minHeight = 0.f;
+
   void onToggle(CCObject *sender);
   void onExpand(CCObject *);
 
@@ -70,8 +77,6 @@ private:
   void updateExpandButton();
   void updateTexture();
   void updateLayoutWrapper(bool isInitialRender = false);
-
-  std::vector<MetaData> buildMetaData() const;
 
   void onFinishExpandAnimation();
   void onFinishTableAnimation();
@@ -100,5 +105,12 @@ public:
   bool isDisabled() const { return m_disabled; }
   bool isChecked() const { return m_checked; }
   bool isExpanded() const { return m_isExpanded; }
+
+  // What the card needs for its own content, without the stretch
+  float getNaturalHeight() const { return m_naturalHeight; }
+  // The background fills the height, the content stays at the top
+  void setMinHeight(float height, bool animated);
   std::string const &getRangeId() const { return m_id; }
 };
+
+} // namespace blitz

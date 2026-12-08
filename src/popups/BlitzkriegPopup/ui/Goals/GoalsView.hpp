@@ -6,6 +6,8 @@
 #include "../../../../ui/Label.hpp"
 #include "../../../../ui/RectNode.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // Goals tab content: the daily goal on the left,
@@ -52,3 +54,5 @@ public:
   static GoalsView *create(CCSize const &size, Profile const *profile, std::time_t seenAt);
   bool init(CCSize const &size, Profile const *profile, std::time_t seenAt);
 };
+
+} // namespace blitz

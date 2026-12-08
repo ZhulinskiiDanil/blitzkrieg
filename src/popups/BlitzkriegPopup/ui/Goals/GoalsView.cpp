@@ -5,7 +5,10 @@
 #include <string_view>
 
 #include "../../../../utils/formatCompletedAt.hpp"
+#include "../../../../utils/streamerMode.hpp"
 
+namespace blitz
+{
 namespace
 {
   const ccColor4B CARD_COLOR{36, 36, 36, 255};
@@ -82,15 +85,6 @@ namespace
       return fmt::format("{:.1f}/{:.0f}h", value, achievement.target);
 
     return fmt::format("{}/{}", formatShort(value), formatShort(achievement.target));
-  }
-
-  // The same rule as the profile list
-  std::string getDisplayName(std::string name)
-  {
-    if (Mod::get()->getSettingValue<bool>("enable-streamer-mode") && !name.empty())
-      name = name.substr(0, 1) + "...";
-
-    return name;
   }
 
   CCMenuItemSpriteExtra *createPill(
@@ -325,7 +319,7 @@ void GoalsView::drawAchievements(Profile const *profile)
   }
 
   auto title = CCLabelBMFont::create(
-      profile ? fmt::format("Achievements of {}", getDisplayName(profile->profileName)).c_str() : "Achievements",
+      profile ? fmt::format("Achievements of {}", streamer::displayName(profile->profileName)).c_str() : "Achievements",
       "bigFont.fnt");
   title->setAnchorPoint({0.f, .5f});
   title->limitLabelWidth(width - 50.f, .3f, .1f);
@@ -356,6 +350,8 @@ void GoalsView::drawAchievements(Profile const *profile)
   }
 
   auto scroll = ScrollLayer::create({width - 8.f, listHeight - 8.f});
+  // Geode v6 centers the anchor of a ScrollLayer, the layout here is from the bottom left
+  scroll->setAnchorPoint({0.f, 0.f});
   scroll->setPosition({left + 4.f, 4.f});
   scroll->m_contentLayer->setLayout(
       ColumnLayout::create()
@@ -506,3 +502,5 @@ void GoalsView::drawAchievements(Profile const *profile)
   scroll->m_contentLayer->updateLayout();
   scroll->scrollToTop();
 }
+
+} // namespace blitz

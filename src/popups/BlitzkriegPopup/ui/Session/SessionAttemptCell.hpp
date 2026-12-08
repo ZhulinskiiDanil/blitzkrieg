@@ -6,6 +6,8 @@
 #include "../../../../store/SessionStore/SessionAttempt.hpp"
 #include "../../../../ui/RectNode.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // One attempt of the session log: a one line summary,
@@ -46,3 +48,5 @@ public:
 
 // Colors shared by the cell and the summary of the tab
 ccColor3B getAttemptOutcomeColor(AttemptOutcome outcome);
+
+} // namespace blitz

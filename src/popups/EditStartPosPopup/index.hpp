@@ -2,6 +2,8 @@
 
 #include <Geode/Geode.hpp>
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class EditStartPosPopup : public geode::Popup
@@ -24,3 +26,5 @@ private:
 public:
   static EditStartPosPopup *create(float startpos, std::function<void(float, float)> callback);
 };
+
+} // namespace blitz

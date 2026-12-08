@@ -2,6 +2,23 @@
 
 #include <algorithm>
 
+namespace blitz
+{
+namespace
+{
+  // Every card of the row gets the height of the tallest one
+  void fitRowHeight(CCNode *row, bool animated)
+  {
+    float height = 0.f;
+
+    for (auto *cell : CCArrayExt<StageRangeCell *>(row->getChildren()))
+      height = std::max(height, cell->getNaturalHeight());
+
+    for (auto *cell : CCArrayExt<StageRangeCell *>(row->getChildren()))
+      cell->setMinHeight(height, animated);
+  }
+}
+
 StagePage *StagePage::create(
     GJGameLevel *level,
     const CCSize &size,
@@ -36,6 +53,8 @@ bool StagePage::init(
 
   // ! --- ScrollLayer --- !
   m_scroll = ScrollLayer::create(size);
+  // Geode v6 centers the anchor of a ScrollLayer, the layout here is from the bottom left
+  m_scroll->setAnchorPoint({0.f, 0.f});
   m_scroll->setContentSize({size.width - padding * 2, size.height - padding * 2});
   m_scroll->setPosition({padding, padding});
   m_scroll->m_contentLayer->setLayout(
@@ -257,7 +276,7 @@ void StagePage::build(
   CCNode *focusRow = nullptr;
   StageRangeCell *focusCell = nullptr;
 
-  // ! --- Rows --- !
+  // ! --- Rows of two runs, a run without a pair takes the whole width --- !
   const float gap = 5.f;
   const float cellHeight = 30.f;
   const float totalWidth = m_scroll->getContentWidth();
@@ -317,6 +336,8 @@ void StagePage::build(
             (*m_expandedRanges)[anotherCell->getRangeId()] = expanded;
         }
 
+        // Both cards go to the new height of the row together
+        fitRowHeight(row, true);
         row->updateLayout();
       };
 
@@ -330,8 +351,10 @@ void StagePage::build(
       }
 
       row->addChild(cell);
-      row->updateLayout();
     }
+
+    fitRowHeight(row, false);
+    row->updateLayout();
 
     m_content->addChild(row);
   }
@@ -391,3 +414,5 @@ void StagePage::onGoToCurrent(CCObject *)
   if (onGoToCurrentStage)
     onGoToCurrentStage();
 }
+
+} // namespace blitz

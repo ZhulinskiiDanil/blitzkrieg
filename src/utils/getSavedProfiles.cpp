@@ -1,6 +1,8 @@
 #include "getSavedProfiles.hpp"
 #include "../serialization/profile/index.hpp"
 
+namespace blitz
+{
 std::vector<Profile> getSavedProfiles()
 {
     std::string saved = Mod::get()->getSavedValue<std::string>("profiles", "[]");
@@ -14,3 +16,5 @@ std::vector<Profile> getSavedProfiles()
 
     return res.unwrap();
 }
+
+} // namespace blitz

@@ -6,6 +6,8 @@
 #include "../../../../utils/formatCompletedAt.hpp"
 #include "../../../../utils/formatTimePlayed.hpp"
 
+namespace blitz
+{
 namespace
 {
   const ccColor3B COMPLETED_COLOR{99, 224, 110};
@@ -1045,3 +1047,5 @@ void StageBarChart::update(float dt)
     select(-1, -1, false);
   }
 }
+
+} // namespace blitz

@@ -6,6 +6,8 @@
 
 #include "../../../../serialization/profile/index.hpp"
 
+namespace blitz
+{
 enum class StageGraphMetric
 {
   Attempts,
@@ -119,3 +121,5 @@ std::string formatCompactNumber(float value);
 // "Click to open" with a mouse, "Tap again to open" on touch screens,
 // where the first tap only selects
 const char *getOpenHint();
+
+} // namespace blitz

@@ -2,10 +2,11 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PauseLayer.hpp>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include <cvolton.level-id-api/EditorIDs.hpp>
 
-#include <filesystem>
+#include <asp/fs/fs.hpp>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "../utils/getSavedProfiles.hpp"
@@ -16,6 +17,8 @@
 #include "../serialization/profile/index.hpp"
 #include "./SessionStore/SessionAttempt.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class GlobalStore
@@ -65,6 +68,10 @@ public:
     Profile *getProfileByLevel(GJGameLevel *level);
     Profile *getProfileByLevel(std::string const &levelId);
 
+    // Forgets which profile each level is linked to.
+    // Called after a link was written or the profile list changed.
+    void invalidateLevelLinks() const;
+
     Range getCurrentRange(std::string const &profileId);
 
 private:
@@ -75,13 +82,19 @@ private:
     void saveProfile(Profile const &profile) const;
     void saveProfileIndex() const;
 
-    std::filesystem::path getProfilesDir() const;
+    asp::fs::Path getProfilesDir() const;
 
-    std::filesystem::path getProfilePath(
+    asp::fs::Path getProfilePath(
         std::string const &profileId) const;
 
     std::vector<Profile> m_profiles;
 
+    // Level id -> linked profile id, empty when the level has none.
+    // Filled on the first lookup of a level, the links themselves are saved values.
+    mutable std::unordered_map<std::string, std::string> m_levelLinks;
+
     float runStart = 0.f;
     float runEnd = 0.f;
 };
+
+} // namespace blitz

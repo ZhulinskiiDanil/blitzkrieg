@@ -1,5 +1,7 @@
 #include "Label.hpp"
 
+namespace blitz
+{
 UILabel *UILabel::create(const std::string &text,
                          const std::string &font,
                          float fontSize)
@@ -151,3 +153,5 @@ void UILabel::setFontSize(float fontSize)
   m_fontSize = fontSize;
   parseAndBuild();
 }
+
+} // namespace blitz

@@ -3,10 +3,12 @@
 #include <Geode/Geode.hpp>
 
 #include <ctime>
-#include <filesystem>
+#include <asp/fs/fs.hpp>
 #include <string>
 #include <vector>
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // Why a backup was made, automatic ones rotate, the rest stay until deleted
@@ -24,7 +26,7 @@ struct BackupInfo
 {
   // Folder name, also the id
   std::string id;
-  std::filesystem::path path;
+  asp::fs::Path path;
 
   std::time_t createdAt = 0;
   BackupReason reason = BackupReason::Automatic;
@@ -55,7 +57,7 @@ public:
   geode::Result<> restore(std::string const &id);
   geode::Result<> remove(std::string const &id);
 
-  std::filesystem::path getDir() const;
+  asp::fs::Path getDir() const;
 
 private:
   BackupStore() = default;
@@ -63,3 +65,5 @@ private:
   // Keeps the newest automatic backups, the setting says how many
   void rotate();
 };
+
+} // namespace blitz

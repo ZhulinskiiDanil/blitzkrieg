@@ -2,7 +2,7 @@
 
 #include <string>
 #include <Geode/Geode.hpp>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include <cvolton.level-id-api/EditorIDs.hpp>
 
 #include "../../events/ProfilesChangedEvent.hpp"
 
@@ -13,6 +13,8 @@
 
 #include "../../ui/ToggablePercentagesList.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class CreateProfilePopup : public geode::Popup
@@ -56,3 +58,5 @@ private:
 public:
   static CreateProfilePopup *create(GJGameLevel *);
 };
+
+} // namespace blitz

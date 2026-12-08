@@ -1,5 +1,9 @@
 #include "./index.hpp"
 #include <Geode/modify/LevelSearchLayer.hpp>
+#include "../../utils/ui/findNodeByID.hpp"
+
+using namespace geode::prelude;
+using namespace blitz;
 
 class $modify(MyLevelSearchLayer, LevelSearchLayer)
 {
@@ -8,7 +12,10 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer)
         if (!LevelSearchLayer::init(type))
             return false;
 
-        auto filterMenu = this->getChildByID("other-filter-menu");
+        auto filterMenu = findNodeByID(this, "other-filter-menu", "LevelSearchLayer");
+
+        if (!filterMenu)
+            return true;
 
         auto startposBtnSpr = CircleButtonSprite::createWithSprite("startpos-button.png"_spr);
         startposBtnSpr->setScale(0.8f);
@@ -22,6 +29,6 @@ class $modify(MyLevelSearchLayer, LevelSearchLayer)
 
     void onStartposBtn(CCObject *sender)
     {
-        CCDirector::get()->pushScene(CCTransitionFade::create(0.5f, StartPosLayer::scene()));
+        CCDirector::get()->pushScene(CCTransitionFade::create(0.5f, BlitzStartPosLayer::scene()));
     }
 };

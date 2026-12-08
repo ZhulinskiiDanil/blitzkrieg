@@ -6,6 +6,8 @@
 
 #include "../../serialization/profile/index.hpp"
 
+namespace blitz
+{
 // One achievement of a profile, unlocked when value(profile) reaches target
 struct AchievementDef
 {
@@ -47,5 +49,4 @@ int getDailyGoalMax(DailyGoalType type);
 // Today, summed over every profile
 float getDailyGoalProgress();
 
-// True once a day, when the goal is reached
-bool checkDailyGoalReached();
+} // namespace blitz

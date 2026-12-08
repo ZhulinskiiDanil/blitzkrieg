@@ -9,6 +9,8 @@
 #include "../../../../ui/Label.hpp"
 #include "../../../../ui/RectNode.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // Bar chart of attempts or playtime per stage, dividers split every bar into its runs.
@@ -157,3 +159,5 @@ public:
 
   void update(float dt) override;
 };
+
+} // namespace blitz

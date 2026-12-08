@@ -3,6 +3,8 @@
 
 #include "GoalsView.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // Goals tab: the daily goal and the achievements of the level profile.
@@ -18,3 +20,5 @@ public:
   static GoalsLayer *create(GJGameLevel *level, const CCSize &size);
   bool init(GJGameLevel *level, const CCSize &size);
 };
+
+} // namespace blitz

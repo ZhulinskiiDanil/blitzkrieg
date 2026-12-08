@@ -1,6 +1,8 @@
 #include "./getProfileSummary.hpp"
 #include "./isStageDeepChecked.hpp"
 
+namespace blitz
+{
 ProfileSummary getProfileSummary(Profile const &profile)
 {
   ProfileSummary summary;
@@ -30,3 +32,5 @@ ProfileSummary getProfileSummary(Profile const &profile)
 
   return summary;
 }
+
+} // namespace blitz

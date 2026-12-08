@@ -2,6 +2,8 @@
 #include "../../utils/debugLog.hpp"
 #include "../BackupStore/BackupStore.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 std::vector<Profile> const &GlobalStore::getProfiles() const
@@ -106,11 +108,13 @@ void GlobalStore::removeProfileById(std::string const &id)
           }),
       m_profiles.end());
 
-  std::error_code ec;
-  std::filesystem::remove(getProfilePath(id), ec);
+  const auto profilePath = getProfilePath(id);
 
-  if (ec)
-    log::error("Failed to remove profile {}: {}", id, ec.message());
+  if (asp::fs::exists(profilePath))
+  {
+    if (auto result = asp::fs::removeFile(profilePath); result.isErr())
+      log::error("Failed to remove profile {}: {}", id, result.unwrapErr().message());
+  }
 
   saveProfileIndex();
 }
@@ -141,3 +145,5 @@ bool GlobalStore::isProfilePinned(std::string const &profileId)
 {
   return Mod::get()->getSavedValue<bool>(fmt::format("{}-pinned", profileId));
 }
+
+} // namespace blitz

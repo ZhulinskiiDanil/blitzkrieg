@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <numeric>
 
+namespace blitz
+{
 ProfilesListLayer *ProfilesListLayer::create(
     GJGameLevel *level,
     std::vector<Profile> const &profiles,
@@ -38,6 +40,8 @@ bool ProfilesListLayer::init(
 
   // ! --- ScrollLayer --- !
   m_scroll = ScrollLayer::create(contentSize);
+  // Geode v6 centers the anchor of a ScrollLayer, the layout here is from the bottom left
+  m_scroll->setAnchorPoint({0.f, 0.f});
   m_scroll->setContentSize({contentSize.width - padding * 2, contentSize.height - padding * 2});
   m_scroll->setPosition({padding, padding});
 
@@ -333,7 +337,7 @@ void ProfilesListLayer::onExport(CCObject *obj)
 {
   auto const &profiles = GlobalStore::get()->getProfiles();
 
-  WhiteListExport::create(profiles)->show();
+  WhiteListExport::create(profiles, m_level)->show();
 }
 
 void ProfilesListLayer::onCreate(CCObject *sender)
@@ -365,3 +369,5 @@ void ProfilesListLayer::onCreate(CCObject *sender)
     createProfilePopup->show();
   }
 }
+
+} // namespace blitz

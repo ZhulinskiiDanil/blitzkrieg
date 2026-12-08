@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+namespace blitz
+{
 float RunWindow::overlap(Range const *range) const
 {
   const float overlapStart =
@@ -146,12 +148,73 @@ bool RunWindow::isBetterCoverage(
          current->to - eps;
 }
 
+bool RunWindow::isBetterNearestStart(
+    Range const *candidate,
+    Range const *current,
+    bool checked) const
+{
+  if (!current)
+    return true;
+
+  const bool candidateBelow =
+      candidate->from <= start + eps;
+
+  const bool currentBelow =
+      current->from <= start + eps;
+
+  // A range that already began at the attempt start beats one that begins later
+  if (candidateBelow != currentBelow)
+    return candidateBelow;
+
+  if (
+      std::fabs(
+          candidate->from -
+          current->from) > eps)
+  {
+    // Going down from the attempt start the first range met is the highest one,
+    // going up it is the lowest one
+    return candidateBelow
+               ? candidate->from > current->from
+               : candidate->from < current->from;
+  }
+
+  const bool candidatePasses = passes(candidate);
+  const bool currentPasses = passes(current);
+
+  if (candidatePasses != currentPasses)
+    return candidatePasses;
+
+  if (checked)
+  {
+    return candidate->to >
+           current->to + eps;
+  }
+
+  return candidate->to <
+         current->to - eps;
+}
+
 Range *RunWindow::selectStatsRange(
     std::vector<Range *> const &candidates,
     bool checked,
+    bool useCoverage,
     const char *&rule) const
 {
   Range *selected = nullptr;
+
+  if (!useCoverage)
+  {
+    for (auto *range : candidates)
+    {
+      if (isBetterNearestStart(range, selected, checked))
+      {
+        selected = range;
+        rule = "nearest start below";
+      }
+    }
+
+    return selected;
+  }
 
   for (auto *range : candidates)
   {
@@ -179,3 +242,5 @@ Range *RunWindow::selectStatsRange(
 
   return selected;
 }
+
+} // namespace blitz

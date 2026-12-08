@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+namespace blitz
+{
 template <typename T>
 struct PaginationResponse
 {
@@ -11,3 +13,5 @@ struct PaginationResponse
     int totalPages;
     int total;
 };
+
+} // namespace blitz

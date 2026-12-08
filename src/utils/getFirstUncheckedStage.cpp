@@ -1,6 +1,8 @@
 #include "./getFirstUncheckedStage.hpp"
 #include "./isStageDeepChecked.hpp"
 
+namespace blitz
+{
 Stage *getFirstUncheckedStage(Profile &profile)
 {
   if (profile.id.empty())
@@ -31,3 +33,5 @@ Stage *getFirstUncheckedStage(std::vector<Stage> &stages)
 
   return nullptr;
 }
+
+} // namespace blitz

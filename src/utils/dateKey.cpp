@@ -3,6 +3,8 @@
 #include <Geode/utils/general.hpp>
 #include <fmt/chrono.h>
 
+namespace blitz
+{
 std::string getDateKey(std::time_t time)
 {
   return fmt::format("{:%Y-%m-%d}", geode::localtime(time));
@@ -24,3 +26,5 @@ int getWeekdayFromMonday(std::time_t time)
   // tm_wday is 0 for Sunday
   return (geode::localtime(time).tm_wday + 6) % 7;
 }
+
+} // namespace blitz

@@ -2,9 +2,11 @@
 
 #include <string>
 #include <Geode/Geode.hpp>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include <cvolton.level-id-api/EditorIDs.hpp>
 #include "../serialization/profile/index.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 /**
@@ -20,3 +22,5 @@ void unlinkProfileFromLevel(const Profile &profile, GJGameLevel *level);
  * @param levelId Идентификатор уровня.
  */
 void unlinkProfileFromLevel(const Profile &profile, const std::string &levelId);
+
+} // namespace blitz

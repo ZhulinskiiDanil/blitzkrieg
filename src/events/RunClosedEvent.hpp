@@ -4,6 +4,8 @@
 
 #include "../serialization/profile/index.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class RunClosedEvent : public Event<RunClosedEvent, bool(float from, float to, Profile *profile, Range *closedRange, Stage *closedStage)>
@@ -18,3 +20,5 @@ protected:
 public:
   using Event::Event;
 };
+
+} // namespace blitz

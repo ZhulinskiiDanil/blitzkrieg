@@ -1,13 +1,18 @@
 #include "./index.hpp"
+#include "../../utils/getLevelKey.hpp"
+#include "../../utils/ui/findNodeByID.hpp"
+
+using namespace geode::prelude;
+using namespace blitz;
 
 bool BlitzLevelInfoLayer::init(GJGameLevel *level, bool challenge)
 {
     if (!LevelInfoLayer::init(level, challenge))
         return false;
 
-    auto practiceModeBar = this->getChildByID("practice-mode-bar");
-    auto practiceModeLabel = this->getChildByID("practice-mode-label");
-    auto practiceModePercentage = this->getChildByID("practice-mode-percentage");
+    auto practiceModeBar = this->getChildByIDRecursive("practice-mode-bar");
+    auto practiceModeLabel = this->getChildByIDRecursive("practice-mode-label");
+    auto practiceModePercentage = this->getChildByIDRecursive("practice-mode-percentage");
 
     m_fields->m_startPosSprite = CircleButtonSprite::createWithSprite("startpos-button.png"_spr);
 
@@ -16,11 +21,20 @@ bool BlitzLevelInfoLayer::init(GJGameLevel *level, bool challenge)
     m_fields->m_startPosSprite->setVisible(false);
     m_fields->m_startposBtn->setVisible(false);
 
-    auto menu = this->getChildByIDRecursive("left-side-menu");
-    menu->addChild(m_fields->m_startposBtn);
-    menu->updateLayout();
+    auto menu = findNodeByID(this, "left-side-menu", "LevelInfoLayer");
 
-    replacePracticeBarWithProgression(utils::numToString(level->m_levelID.value()), practiceModeBar, practiceModeLabel, practiceModePercentage);
+    if (menu)
+    {
+        menu->addChild(m_fields->m_startposBtn);
+        menu->updateLayout();
+    }
+    else
+    {
+        m_fields->m_startPosSprite = nullptr;
+        m_fields->m_startposBtn = nullptr;
+    }
+
+    replacePracticeBarWithProgression(getLevelKey(level), practiceModeBar, practiceModeLabel, practiceModePercentage);
     loadStartPosLevel();
 
     return true;
@@ -46,12 +60,16 @@ void BlitzLevelInfoLayer::loadStartPosLevel()
 
                                            if (resUnwraped.originalId > 0)
                                            {
-                                               m_fields->m_startposLevel = new StartPosLevel(resUnwraped);
-                                               m_fields->m_startPosSprite->setVisible(true);
-                                               m_fields->m_startposBtn->setVisible(true);
+                                               m_fields->m_startposLevel = resUnwraped;
 
-                                               auto menu = this->getChildByIDRecursive("left-side-menu");
-                                               menu->updateLayout();
+                                               if (m_fields->m_startposBtn)
+                                               {
+                                                   m_fields->m_startPosSprite->setVisible(true);
+                                                   m_fields->m_startposBtn->setVisible(true);
+                                               }
+
+                                               if (auto menu = this->getChildByIDRecursive("left-side-menu"))
+                                                   menu->updateLayout();
                                            }
                                        }
                                        else

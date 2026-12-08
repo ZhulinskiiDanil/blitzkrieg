@@ -1,6 +1,9 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
+
+namespace blitz
+{
 using namespace geode::prelude;
 
 // CCDrawNode blends with GL_ONE, so a translucent RectNode color must be premultiplied
@@ -34,3 +37,5 @@ public:
   void setColor(ccColor4F color);
   void setRadius(float radius);
 };
+
+} // namespace blitz

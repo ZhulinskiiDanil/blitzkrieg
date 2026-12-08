@@ -1,5 +1,7 @@
 #include "MetaLabel.hpp"
 
+namespace blitz
+{
 MetaLabel *MetaLabel::create(float width, const std::string &label, const std::string &value)
 {
   auto *ret = new MetaLabel();
@@ -45,3 +47,5 @@ bool MetaLabel::init(float width, const std::string &label, const std::string &v
 
   return true;
 }
+
+} // namespace blitz

@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <fmt/chrono.h>
 
+namespace blitz
+{
 namespace
 {
   const ccColor4B ACCENT_COLOR{255, 0, 82, 255};
@@ -165,6 +167,8 @@ void BackupsLayer::drawList(float top)
   this->addChild(background, -1);
 
   m_scroll = ScrollLayer::create({listSize.width - 8.f, listSize.height - 8.f});
+  // Geode v6 centers the anchor of a ScrollLayer, the layout here is from the bottom left
+  m_scroll->setAnchorPoint({0.f, 0.f});
   m_scroll->setPosition({SIDE_PADDING + 4.f, BOTTOM_PADDING + 4.f});
   m_scroll->m_contentLayer->setLayout(
       ColumnLayout::create()
@@ -337,8 +341,9 @@ void BackupsLayer::onOpenFolder(CCObject *)
 {
   const auto dir = BackupStore::get()->getDir();
 
-  std::error_code ec;
-  std::filesystem::create_directories(dir, ec);
+  (void)asp::fs::createDirAll(dir);
 
   file::openFolder(dir);
 }
+
+} // namespace blitz

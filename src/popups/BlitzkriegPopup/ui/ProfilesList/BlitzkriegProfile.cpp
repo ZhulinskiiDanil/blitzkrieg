@@ -1,7 +1,10 @@
 #include "BlitzkriegProfile.hpp"
 
 #include <algorithm>
+#include "../../../../utils/streamerMode.hpp"
 
+namespace blitz
+{
 BlitzkriegProfile *BlitzkriegProfile::create(Profile const &profile,
                                              GJGameLevel *level,
                                              CCSize const &size)
@@ -171,12 +174,7 @@ void BlitzkriegProfile::createBackground()
 
 std::string BlitzkriegProfile::getDisplayName() const
 {
-  std::string name = m_profile.profileName;
-
-  if (Mod::get()->getSettingValue<bool>("enable-streamer-mode") && !name.empty())
-    name = name.substr(0, 1) + "...";
-
-  return name;
+  return streamer::displayName(m_profile.profileName);
 }
 
 float BlitzkriegProfile::getContentRight()
@@ -358,3 +356,5 @@ void BlitzkriegProfile::onDeleteProfile(CCObject *obj)
         ProfilesChangedEvent().send();
       });
 }
+
+} // namespace blitz

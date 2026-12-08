@@ -1,6 +1,8 @@
 #pragma once
 #include <string>
 
+namespace blitz
+{
 struct TimeParts
 {
   int days;
@@ -10,3 +12,5 @@ struct TimeParts
 };
 
 TimeParts splitTime(double seconds);
+
+} // namespace blitz

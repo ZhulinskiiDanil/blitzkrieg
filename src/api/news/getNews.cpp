@@ -5,6 +5,8 @@
 
 #include "../../config.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 web::WebFuture api::news::getNews(
@@ -24,7 +26,7 @@ web::WebFuture api::news::getNews(
       "limit",
       fmt::format("{}", limit));
 
-  request.timeout(std::chrono::seconds(15));
+  request.timeout(asp::Duration::fromSecs(15));
 
   return request.get(
       fmt::format("{}/news", API_URL));
@@ -70,3 +72,5 @@ api::news::parseGetNewsResponse(
 
   return geode::Ok(parseResult.unwrap());
 }
+
+} // namespace blitz

@@ -4,6 +4,8 @@
 #include "MetaLabel.hpp"
 #include "../../../../ui/Include.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 struct MetaData
@@ -40,3 +42,5 @@ public:
 
   void setData(const std::vector<MetaData> &data);
 };
+
+} // namespace blitz

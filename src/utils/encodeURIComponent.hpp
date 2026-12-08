@@ -4,6 +4,8 @@
 #include <iomanip>
 #include <string>
 
+namespace blitz
+{
 inline std::string encodeURIComponent(const std::string &str)
 {
   std::ostringstream escaped;
@@ -26,3 +28,5 @@ inline std::string encodeURIComponent(const std::string &str)
 
   return escaped.str();
 }
+
+} // namespace blitz

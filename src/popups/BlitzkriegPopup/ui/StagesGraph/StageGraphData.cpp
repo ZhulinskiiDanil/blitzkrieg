@@ -8,6 +8,8 @@
 #include "../../../../utils/getMetaInfoFromStages.hpp"
 #include "../../../../utils/isStageDeepChecked.hpp"
 
+namespace blitz
+{
 std::vector<StageGraphColumn> buildStageGraphColumns(Profile &profile)
 {
   std::vector<StageGraphColumn> columns;
@@ -203,3 +205,5 @@ const char *getOpenHint()
   return "Tap again to open";
 #endif
 }
+
+} // namespace blitz

@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+namespace blitz
+{
 namespace
 {
   float lerp(float from, float to, float t)
@@ -200,3 +202,5 @@ void NavTabButton::applyProgress(float progress)
   if (m_onResize)
     m_onResize();
 }
+
+} // namespace blitz

@@ -1,10 +1,13 @@
 #include "WhiteListExport.hpp"
+#include "../../../../../utils/streamerMode.hpp"
 
-WhiteListExport *WhiteListExport::create(std::vector<Profile> const &profiles)
+namespace blitz
+{
+WhiteListExport *WhiteListExport::create(std::vector<Profile> const &profiles, GJGameLevel *level)
 {
   auto ret = new WhiteListExport();
 
-  if (ret && ret->init(profiles))
+  if (ret && ret->init(profiles, level))
   {
     ret->autorelease();
     return ret;
@@ -14,12 +17,13 @@ WhiteListExport *WhiteListExport::create(std::vector<Profile> const &profiles)
   return nullptr;
 }
 
-bool WhiteListExport::init(std::vector<Profile> const &profiles)
+bool WhiteListExport::init(std::vector<Profile> const &profiles, GJGameLevel *level)
 {
   if (!Popup::init(380.f, 280.f, "GJ_square01_custom.png"_spr))
     return false;
 
   m_profiles = profiles;
+  m_level = level;
   m_selected.assign(m_profiles.size(), true);
 
   createTitleRow();
@@ -39,7 +43,7 @@ void WhiteListExport::createTitleRow()
 
   // ! --- Title --- !
   setTitle("Export Profiles", "goldFont.fnt", .5f, 20.f);
-  m_title->limitLabelWidth(180.f, .5f, .1f);
+  m_title->setLimitLabelWidth(m_level ? 120.f : 180.f, .5f, .1f);
   m_title->setAnchorPoint({0.f, .5f});
   m_title->setPosition({12.f, rowY});
 
@@ -70,6 +74,21 @@ void WhiteListExport::createTitleRow()
   deselectAllBtn->m_baseScale = .6f;
   deselectAllBtn->ignoreAnchorPointForPosition(true);
 
+  // ! Only when the popup knows the level
+  if (m_level)
+  {
+    auto currentLevelSpr = ButtonSprite::create(
+        "Current Level", 0, 0, "bigFont.fnt", "GJ_button_04.png", 0.f, .5f);
+    auto currentLevelBtn = CCMenuItemSpriteExtra::create(
+        currentLevelSpr, this, menu_selector(WhiteListExport::onCurrentLevel));
+    currentLevelBtn->setScale(.6f);
+    currentLevelBtn->m_baseScale = .6f;
+    currentLevelBtn->ignoreAnchorPointForPosition(true);
+    currentLevelBtn->setID("current-level-button");
+
+    menu->addChild(currentLevelBtn);
+  }
+
   menu->addChild(selectAllBtn);
   menu->addChild(deselectAllBtn);
 
@@ -98,6 +117,8 @@ void WhiteListExport::createProfilesList()
 
   // ! --- ScrollLayer --- !
   m_scroll = ScrollLayer::create(scrollSize);
+  // Geode v6 centers the anchor of a ScrollLayer, the layout here is from the bottom left
+  m_scroll->setAnchorPoint({0.f, 0.f});
   m_scroll->setPosition({12.f, scrollBottomY});
 
   m_scroll->m_contentLayer->setLayout(
@@ -212,13 +233,7 @@ CCNode *WhiteListExport::createProfileCell(
   m_profileCheckboxes.push_back(checkbox);
 
   // ! --- Name --- !
-  bool streamerModEnabled =
-      Mod::get()->getSettingValue<bool>("enable-streamer-mode");
-
-  std::string profileName = profile.profileName;
-
-  if (streamerModEnabled && !profileName.empty())
-    profileName = profileName.substr(0, 1) + "...";
+  std::string profileName = streamer::displayName(profile.profileName);
 
   if (profileName.length() > 26)
     profileName = profileName.substr(0, 26) + "...";
@@ -437,6 +452,34 @@ void WhiteListExport::onDeselectAll(CCObject *)
   refreshProfileCheckboxes(false);
 }
 
+// Leaves only the profile linked to the level the popup was opened from
+void WhiteListExport::onCurrentLevel(CCObject *)
+{
+  auto *linked = GlobalStore::get()->getProfileByLevel(m_level);
+
+  if (!linked)
+  {
+    Notification::create("No profile is linked to this level", NotificationIcon::Warning)->show();
+    return;
+  }
+
+  bool found = false;
+
+  for (std::size_t i = 0; i < m_profiles.size(); ++i)
+  {
+    const bool selected = m_profiles[i].id == linked->id;
+    found = found || selected;
+
+    m_selected[i] = selected;
+
+    if (i < m_profileCheckboxes.size() && m_profileCheckboxes[i])
+      m_profileCheckboxes[i]->toggle(selected);
+  }
+
+  if (!found)
+    Notification::create("The profile of this level is not in the list", NotificationIcon::Warning)->show();
+}
+
 void WhiteListExport::refreshProfileCheckboxes(bool selected)
 {
   m_selected.assign(m_selected.size(), selected);
@@ -540,3 +583,5 @@ void WhiteListExport::onExport(CCObject *sender)
   geode::utils::file::openFolder(backupFile);
   this->onClose(sender);
 }
+
+} // namespace blitz

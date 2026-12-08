@@ -5,6 +5,8 @@
 #include "../../../../store/BackupStore/BackupStore.hpp"
 #include "../../../../ui/RectNode.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // One backup: date, why it was made, its profiles, restore and delete buttons
@@ -28,3 +30,5 @@ public:
 };
 
 ccColor3B getBackupReasonColor(BackupReason reason);
+
+} // namespace blitz

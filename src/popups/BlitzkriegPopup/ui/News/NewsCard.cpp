@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <ctime>
 
+namespace blitz
+{
 namespace
 {
     // Neutral card colors, the news type is shown only by small accents
@@ -82,7 +84,7 @@ namespace
 }
 
 NewsCard *NewsCard::create(
-    NewsItem const &news,
+    BlitzNewsItem const &news,
     CCSize const &size)
 {
     auto ret = new NewsCard();
@@ -269,7 +271,7 @@ void NewsCard::onAction(
 }
 
 bool NewsCard::init(
-    NewsItem const &news,
+    BlitzNewsItem const &news,
     CCSize const &size)
 {
     if (!CCLayer::init())
@@ -600,3 +602,5 @@ bool NewsCard::init(
 
     return true;
 }
+
+} // namespace blitz

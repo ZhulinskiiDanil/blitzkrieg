@@ -3,6 +3,8 @@
 #include <fmt/core.h>
 #include <string>
 
+namespace blitz
+{
 std::string formatTimePlayed(double seconds)
 {
   TimeParts t = splitTime(seconds);
@@ -26,3 +28,5 @@ std::string formatTimePlayed(double seconds)
 
   return result;
 }
+
+} // namespace blitz

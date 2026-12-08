@@ -1,5 +1,7 @@
 #include "./mergeProfiles.hpp"
 
+namespace blitz
+{
 Profile mergeProfiles(
     const Profile &oldProfile,
     const Profile &newProfile,
@@ -20,3 +22,5 @@ Profile mergeProfiles(
 
     return result;
 }
+
+} // namespace blitz

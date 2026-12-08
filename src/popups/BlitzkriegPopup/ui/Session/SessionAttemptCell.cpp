@@ -2,7 +2,10 @@
 
 #include <Geode/ui/TextArea.hpp>
 #include <fmt/chrono.h>
+#include "../../../../utils/streamerMode.hpp"
 
+namespace blitz
+{
 namespace
 {
   const ccColor4B CELL_COLOR{40, 40, 40, 255};
@@ -255,9 +258,9 @@ float SessionAttemptCell::buildDetails(CCNode *details, SessionAttempt const &at
   std::vector<std::string> place;
 
   if (!attempt.levelName.empty())
-    place.push_back(fmt::format("Level: {}", attempt.levelName));
+    place.push_back(fmt::format("Level: {}", streamer::displayName(attempt.levelName)));
   if (!attempt.profileName.empty())
-    place.push_back(fmt::format("Profile: {}", attempt.profileName));
+    place.push_back(fmt::format("Profile: {}", streamer::displayName(attempt.profileName)));
 
   lines.push_back(std::move(place));
 
@@ -437,3 +440,5 @@ void SessionAttemptCell::ccTouchEnded(CCTouch *touch, CCEvent *)
   if (onExpandChanged)
     onExpandChanged(m_id, !m_expanded);
 }
+
+} // namespace blitz

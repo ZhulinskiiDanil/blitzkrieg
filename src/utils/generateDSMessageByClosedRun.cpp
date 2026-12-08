@@ -1,5 +1,7 @@
 #include "./generateDSMessageByClosedRun.hpp"
 
+namespace blitz
+{
 std::string generateDSMessageByClosedRun(
     float runStart,
     float runEnd,
@@ -56,3 +58,5 @@ std::string generateDSMessageByClosedRun(
 
   return message;
 }
+
+} // namespace blitz

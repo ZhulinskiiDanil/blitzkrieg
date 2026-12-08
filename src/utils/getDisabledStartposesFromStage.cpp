@@ -1,5 +1,7 @@
 #include "./getDisabledStartposesFromStage.hpp"
 
+namespace blitz
+{
 static bool sameRangeByFrom(const Range &a, const Range &b)
 {
   const float eps = 0.01f;
@@ -35,3 +37,5 @@ std::vector<float> getDisabledStartposesFromStage(const Stage &stage)
 
   return startposes;
 }
+
+} // namespace blitz

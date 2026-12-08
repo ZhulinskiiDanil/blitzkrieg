@@ -4,6 +4,8 @@
 
 #include "../../../../store/GlobalStore.hpp"
 
+namespace blitz
+{
 namespace
 {
   const char *ACHIEVEMENTS_SEEN_KEY = "achievements-seen-at";
@@ -44,3 +46,5 @@ bool GoalsLayer::init(GJGameLevel *level, const CCSize &size)
 
   return true;
 }
+
+} // namespace blitz

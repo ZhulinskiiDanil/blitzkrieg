@@ -3,6 +3,8 @@
 #include <string>
 #include "ProfileData.hpp"
 
+namespace blitz
+{
 struct Profile
 {
   std::string id;
@@ -13,3 +15,5 @@ struct Profile
 
   ProfileData data;
 };
+
+} // namespace blitz

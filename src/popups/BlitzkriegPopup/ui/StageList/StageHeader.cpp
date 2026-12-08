@@ -5,6 +5,8 @@
 #include "../../../../utils/formatTimePlayed.hpp"
 #include "../../../../store/GlobalStore/RunWindow.hpp"
 
+namespace blitz
+{
 namespace
 {
   struct StatusStyle
@@ -317,3 +319,5 @@ void StageHeader::updateStats(Stage *stage)
     x += label->getContentWidth() + itemGap;
   }
 }
+
+} // namespace blitz

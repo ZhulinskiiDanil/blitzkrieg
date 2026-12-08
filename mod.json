@@ -1,14 +1,14 @@
 {
-  "geode": "5.10.1",
+  "geode": "6.1.0",
   "gd": {
-    "win": "2.2081",
-    "android": "2.2081",
-    "mac": "2.2081",
-    "ios": "2.2081"
+    "win": "2.2091",
+    "android": "2.2091",
+    "mac": "2.2091",
+    "ios": "2.2091"
   },
   "id": "zhulis.blitzkrieg",
   "name": "Blitzkrieg",
-  "version": "v2.3.5",
+  "version": "v2.4.0",
   "developer": "Zhulis",
   "description": "Automatic practice progression tracker for GD",
   "tags": [
@@ -21,7 +21,7 @@
     "customization"
   ],
   "dependencies": {
-    "cvolton.level-id-api": "v2.0.0",
+    "cvolton.level-id-api": ">=v2.1.0",
     "geode.node-ids": ">=v1.23.0"
   },
   "links": {
@@ -67,6 +67,12 @@
       "type": "bool",
       "default": true
     },
+    "coverage-run-assignment": {
+      "name": "Coverage-based run assignment",
+      "description": "<cy>Off (default):</c> an attempt goes to the run that starts nearest below the point where the attempt started. <cy>On:</c> an attempt goes to a run it passes completely, otherwise to the run it covered the most.",
+      "type": "bool",
+      "default": false
+    },
     "ui-settings": {
       "type": "title",
       "name": "Interface"
@@ -86,7 +92,7 @@
     "replace-practice-bar-with-blitzkrieg": {
       "type": "bool",
       "name": "Blitzkrieg instead of practice bar",
-      "description": "Replace Geometry Dash's practice bar with the Blitzkrieg progression bar.",
+      "description": "Show the Blitzkrieg progression bar on the level page and in the pause menu. It takes the place of the practice bar; in the pause menu without the game's legacy progress bars it is added under the progress bar.",
       "default": true
     },
     "practice-bar-divisions-color": {
@@ -129,7 +135,7 @@
     "enable-streamer-mode": {
       "type": "bool",
       "name": "Enable streamer mode",
-      "description": "Hide profile names by showing only their first letter in the interface.",
+      "description": "For streams and recordings: profile and level names are shown as their first letter everywhere in Blitzkrieg, including the Session tab, backups and goals, and the profile name is masked while it is edited.",
       "default": false
     },
     "notifications-settings": {
@@ -205,30 +211,6 @@
       "name": "Stage pass SFX",
       "type": "file",
       "description": "Custom sound played when a training stage is completed.",
-      "enable-if": "sfx-use-custom-sounds",
-      "default": {
-        "android": "",
-        "mac": "",
-        "win": "",
-        "ios": ""
-      },
-      "control": {
-        "dialog": "open",
-        "filters": [
-          {
-            "files": [
-              "*.mp3",
-              "*.ogg"
-            ],
-            "description": "Sound Files"
-          }
-        ]
-      }
-    },
-    "sfx-achievement-path": {
-      "name": "Achievement SFX",
-      "type": "file",
-      "description": "Custom sound played when an achievement is unlocked or the daily goal is reached. The stage sound is used when it is empty.",
       "enable-if": "sfx-use-custom-sounds",
       "default": {
         "android": "",

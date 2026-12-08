@@ -1,5 +1,7 @@
 #include "findStartposesFromCurrentLevel.hpp"
 
+namespace blitz
+{
 StartPosesResult findStartposesFromCurrentLevel()
 {
   std::vector<float> m_2_1_percentages;
@@ -28,3 +30,5 @@ StartPosesResult findStartposesFromCurrentLevel()
 
   return {m_2_1_percentages, m_2_2_percentages};
 }
+
+} // namespace blitz

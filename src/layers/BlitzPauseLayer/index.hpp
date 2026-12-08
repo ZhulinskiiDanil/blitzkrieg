@@ -3,19 +3,15 @@
 
 #include "../../popups/BlitzkriegPopup/index.hpp"
 
-#include "../../utils/selectJsonFile.hpp"
-#include "../../utils/getMetaInfoFromStages.hpp"
 #include "../../utils/ui/replacePracticeBarWithProgression.hpp"
 #include "../../serialization/profile/index.hpp"
 #include "../../store/GlobalStore.hpp"
-
-using namespace geode::prelude;
 
 class $modify(BlitzPauseLayer, PauseLayer)
 {
     struct Fields
     {
-        ListenerHandle m_listener;
+        geode::ListenerHandle m_listener;
     };
 
 private:
@@ -23,5 +19,5 @@ private:
 
 public:
     void customSetup();
-    void onQuit(CCObject *);
+    void onQuit(cocos2d::CCObject *);
 };

@@ -6,6 +6,8 @@
 #include "../../../../utils/formatCompletedAt.hpp"
 #include "../../../../utils/formatTimePlayed.hpp"
 
+namespace blitz
+{
 namespace
 {
   const ccColor4B LINE_COLOR{255, 0, 82, 255};
@@ -715,3 +717,5 @@ void StageTimelineChart::update(float dt)
     select(-1, false);
   }
 }
+
+} // namespace blitz

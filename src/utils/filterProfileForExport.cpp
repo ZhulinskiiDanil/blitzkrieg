@@ -1,5 +1,7 @@
 #include "./filterProfileForExport.hpp"
 
+namespace blitz
+{
 Profile filterProfileForExport(
     Profile const &profile,
     bool includeSecrets,
@@ -62,3 +64,5 @@ Profile filterProfileForExport(
 
   return filtered;
 }
+
+} // namespace blitz

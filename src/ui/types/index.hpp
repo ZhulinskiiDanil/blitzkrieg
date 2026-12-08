@@ -1,5 +1,7 @@
 #pragma once
 
+namespace blitz
+{
 struct UIPadding
 {
   float top;
@@ -7,3 +9,5 @@ struct UIPadding
   float left;
   float right;
 };
+
+} // namespace blitz

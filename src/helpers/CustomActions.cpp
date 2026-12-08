@@ -1,5 +1,7 @@
 #include "CustomActions.hpp"
 
+namespace blitz
+{
 //
 // ! --- SizeTo --- !
 //
@@ -112,3 +114,5 @@ void CCActionFloat::update(float time)
     m_callback(value);
   }
 }
+
+} // namespace blitz

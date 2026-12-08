@@ -1,5 +1,7 @@
 #include "ToggablePercentagesList.hpp"
 
+namespace blitz
+{
 ToggablePercentagesList *ToggablePercentagesList::create(CCSize size, std::vector<float> startposes, std::vector<float> disabledStartposes)
 {
 	auto *ret = new ToggablePercentagesList();
@@ -271,3 +273,5 @@ void ToggablePercentagesList::onEditStartpos(CCObject *sender)
 			})
 			->show();
 }
+
+} // namespace blitz

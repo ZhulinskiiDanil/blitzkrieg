@@ -1,5 +1,7 @@
 #include "./isStageDeepChecked.hpp"
 
+namespace blitz
+{
 /**
  * Check if all considered ranges in the stage are checked
  */
@@ -13,3 +15,5 @@ bool isStageDeepChecked(const Stage &stage)
 
   return true;
 }
+
+} // namespace blitz

@@ -15,6 +15,9 @@ Create a profile, play the level, and let the mod track your **runs, stages, att
 - **Repeated passes** and pass-rate tracking
 - **Stage Browser** for completed and upcoming stages
 - **Stage Graph** for attempts and playtime
+- **Session log** showing where every attempt went and why
+- **Goals** with a daily goal and profile achievements
+- **Backups** of profiles, automatic and restorable
 - **Multi-Level Profiles** for sharing progress between level copies
 - **Noclip and speedhack detection** so invalid runs can be ignored
 - **Custom notifications and SFX**
@@ -34,13 +37,13 @@ The same profile can be connected to multiple levels, for example a startpos cop
 
 Each gameplay attempt is assigned to exactly one range. Only that range receives `attempts`, `timePlayed`, `bestRun`, and a possible `PASS`.
 
-Blitzkrieg first collects all ranges actually touched by the run. If at least one touched range is unchecked, checked ranges are ignored for target selection.
+Blitzkrieg first collects all ranges actually touched by the attempt. If at least one touched range is unchecked, checked ranges are ignored for target selection. If all touched ranges are already checked, the same rule is applied to them, and a fully covered checked range still counts as another pass.
 
-Among touched unchecked ranges, the mod first prefers a range the run can fully complete. If several are passable, the range with the smallest `from` is selected; if `from` is equal, the smaller range is preferred.
+### Default: nearest start below
 
-If no unchecked range can be completed, the attempt is assigned to the unchecked range that was covered the most proportionally by the run.
+The attempt goes to the range that starts nearest at or below the point where the attempt started. From the attempt start the mod goes down until it meets the start of a range.
 
-If all touched ranges are already checked, the same idea is applied to checked ranges. A fully covered checked range still counts as another pass.
+If no range starts at or below the attempt start, the range that starts nearest above it is used. If several ranges start at the same point, a range the attempt passes is preferred, then the smaller one.
 
 ```text
 Touched(range) =
@@ -51,20 +54,15 @@ Passable(range) =
     &&
     runEnd + eps >= range.to
 
-Coverage(range) =
-    overlap / (range.to - range.from)
-
 1 attempt -> 1 target range
 ```
 
-### Examples
-
 ```text
+13->40 | 10->30 unchecked, 20->30 unchecked, 30->40 unchecked
+-> 10->30 stats
+
 20->40 | 10->30 unchecked, 20->30 unchecked, 30->40 unchecked
 -> 20->30 stats + PASS
-
-25->28 | 10->30 unchecked, 20->35 unchecked, 25->40 unchecked
--> 25->40 stats
 
 40->60 | 30->50 unchecked, 50->70 unchecked
 -> 30->50 stats
@@ -75,6 +73,27 @@ Coverage(range) =
 0->100 | 0->20 checked, 20->40 checked, 40->60 unchecked,
           60->80 unchecked, 80->100 unchecked
 -> 40->60 stats + PASS
+```
+
+### Optional: coverage-based assignment
+
+Turn on **Coverage-based run assignment** in the mod settings to use the coverage rules instead. It is off by default.
+
+Among the candidate ranges, the mod first prefers a range the attempt can fully complete. If several are passable, the range whose start is nearest to the attempt start is selected; if that is equal, the smaller range is preferred.
+
+If no range can be completed, the attempt is assigned to the range that was covered the most proportionally.
+
+```text
+Coverage(range) =
+    overlap / (range.to - range.from)
+```
+
+```text
+13->40 | 10->30 unchecked, 20->30 unchecked, 30->40 unchecked
+-> 20->30 stats + PASS
+
+25->28 | 10->30 unchecked, 20->35 unchecked, 25->40 unchecked
+-> 25->40 stats
 ```
 
 The important rule is simple: one attempt always belongs to one target range. Stats and `PASS` are never split between different ranges.
@@ -90,12 +109,6 @@ The mod can be used together with `zsa.percentage-toggle`.
 - **English:** https://youtu.be/v2CqPpV1kds
 - **Spanish:** https://youtu.be/3zeuT4ggzZk
 - **Russian:** https://youtu.be/d6jAYVD1144
-
-## Credits
-
-The **Blitzkrieg training method** was originally created by [Rudder](https://www.youtube.com/@TheRealRudder).
-
-Blitzkrieg automates the tracking workflow around that training method.
 
 ## Support
 

@@ -9,6 +9,8 @@
 #include "../../../../ui/Label.hpp"
 #include "../../../../ui/RectNode.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // Days of the Session tab: a few chips, a heatmap of the last weeks
@@ -74,3 +76,5 @@ public:
 
 // Sums days of several profiles, the best from 0% is the highest one
 void addHistory(std::map<std::string, DayStats> &into, std::map<std::string, DayStats> const &from);
+
+} // namespace blitz

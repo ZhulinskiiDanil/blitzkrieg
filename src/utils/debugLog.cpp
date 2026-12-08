@@ -2,6 +2,8 @@
 
 #include <Geode/loader/SettingV3.hpp>
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 bool isDebugMode()
@@ -29,3 +31,5 @@ $on_mod(Loaded)
           })
       .leak();
 }
+
+} // namespace blitz

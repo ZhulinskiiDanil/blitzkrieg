@@ -12,14 +12,17 @@
 #include "./Profile.hpp"
 #include "../../utils/getOr.hpp"
 
-using namespace geode::prelude;
+// matjson looks for Serialize<T> in its own namespace,
+// so the specializations stay outside blitz and name its types in full
 
 // ! --- Range ---- !
 template <>
-struct matjson::Serialize<Range>
+struct matjson::Serialize<blitz::Range>
 {
-  static geode::Result<Range> fromJson(matjson::Value const &value)
+  static geode::Result<blitz::Range> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     return geode::Ok(Range{
         .id = getOr<std::string>(value, "id", ""),
         .from = getOr<float>(value, "from", 0.f),
@@ -39,7 +42,7 @@ struct matjson::Serialize<Range>
         .completionCounter = getOr<int>(value, "completionCounter", 0)});
   }
 
-  static matjson::Value toJson(Range const &r)
+  static matjson::Value toJson(blitz::Range const &r)
   {
     auto obj = matjson::Value::object();
     obj["id"] = r.id;
@@ -63,10 +66,12 @@ struct matjson::Serialize<Range>
 };
 
 template <>
-struct matjson::Serialize<std::vector<Range>>
+struct matjson::Serialize<std::vector<blitz::Range>>
 {
-  static geode::Result<std::vector<Range>> fromJson(matjson::Value const &value)
+  static geode::Result<std::vector<blitz::Range>> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     std::vector<Range> result;
     if (value.isArray())
     {
@@ -78,7 +83,7 @@ struct matjson::Serialize<std::vector<Range>>
     return geode::Ok(result);
   }
 
-  static matjson::Value toJson(std::vector<Range> const &ranges)
+  static matjson::Value toJson(std::vector<blitz::Range> const &ranges)
   {
     auto arr = matjson::Value::array();
     for (auto const &r : ranges)
@@ -89,10 +94,12 @@ struct matjson::Serialize<std::vector<Range>>
 
 // ! --- Stage ---- !
 template <>
-struct matjson::Serialize<Stage>
+struct matjson::Serialize<blitz::Stage>
 {
-  static geode::Result<Stage> fromJson(matjson::Value const &value)
+  static geode::Result<blitz::Stage> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     Stage s;
     s.id = getOr<std::string>(value, "id", "");
     s.stage = getOr<int>(value, "stage", 0);
@@ -106,7 +113,7 @@ struct matjson::Serialize<Stage>
     return geode::Ok(s);
   }
 
-  static matjson::Value toJson(Stage const &s)
+  static matjson::Value toJson(blitz::Stage const &s)
   {
     auto obj = matjson::Value::object();
     obj["id"] = s.id;
@@ -120,10 +127,12 @@ struct matjson::Serialize<Stage>
 };
 
 template <>
-struct matjson::Serialize<std::vector<Stage>>
+struct matjson::Serialize<std::vector<blitz::Stage>>
 {
-  static geode::Result<std::vector<Stage>> fromJson(matjson::Value const &value)
+  static geode::Result<std::vector<blitz::Stage>> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     std::vector<Stage> result;
     if (value.isArray())
     {
@@ -133,7 +142,7 @@ struct matjson::Serialize<std::vector<Stage>>
     return geode::Ok(result);
   }
 
-  static matjson::Value toJson(std::vector<Stage> const &stages)
+  static matjson::Value toJson(std::vector<blitz::Stage> const &stages)
   {
     auto arr = matjson::Value::array();
     for (auto const &s : stages)
@@ -176,10 +185,12 @@ struct matjson::Serialize<std::vector<float>>
 // ! --- History ---- !
 // An array of days, older profiles have none
 template <>
-struct matjson::Serialize<std::map<std::string, DayStats>>
+struct matjson::Serialize<std::map<std::string, blitz::DayStats>>
 {
-  static geode::Result<std::map<std::string, DayStats>> fromJson(matjson::Value const &value)
+  static geode::Result<std::map<std::string, blitz::DayStats>> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     std::map<std::string, DayStats> result;
 
     if (!value.isArray())
@@ -204,7 +215,7 @@ struct matjson::Serialize<std::map<std::string, DayStats>>
     return geode::Ok(result);
   }
 
-  static matjson::Value toJson(std::map<std::string, DayStats> const &history)
+  static matjson::Value toJson(std::map<std::string, blitz::DayStats> const &history)
   {
     auto arr = matjson::Value::array();
 
@@ -231,6 +242,8 @@ struct matjson::Serialize<std::map<std::string, std::time_t>>
 {
   static geode::Result<std::map<std::string, std::time_t>> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     std::map<std::string, std::time_t> result;
 
     if (!value.isArray())
@@ -265,10 +278,12 @@ struct matjson::Serialize<std::map<std::string, std::time_t>>
 
 // ! --- ProfileData ---- !
 template <>
-struct matjson::Serialize<ProfileData>
+struct matjson::Serialize<blitz::ProfileData>
 {
-  static geode::Result<ProfileData> fromJson(matjson::Value const &value)
+  static geode::Result<blitz::ProfileData> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     ProfileData pd;
 
     if (auto arr = value.get("tags"))
@@ -283,7 +298,7 @@ struct matjson::Serialize<ProfileData>
     return geode::Ok(pd);
   }
 
-  static matjson::Value toJson(ProfileData const &pd)
+  static matjson::Value toJson(blitz::ProfileData const &pd)
   {
     auto obj = matjson::Value::object();
     obj["tags"] = pd.tags;       // Serialize<std::vector<int>>
@@ -296,10 +311,12 @@ struct matjson::Serialize<ProfileData>
 
 // ! --- Profile ---- !
 template <>
-struct matjson::Serialize<Profile>
+struct matjson::Serialize<blitz::Profile>
 {
-  static geode::Result<Profile> fromJson(matjson::Value const &value)
+  static geode::Result<blitz::Profile> fromJson(matjson::Value const &value)
   {
+    using namespace blitz;
+
     Profile p;
     p.id = getOr<std::string>(value, "id", "");
     p.profileName = getOr<std::string>(value, "profileName", "");
@@ -311,7 +328,7 @@ struct matjson::Serialize<Profile>
     return geode::Ok(p);
   }
 
-  static matjson::Value toJson(Profile const &p)
+  static matjson::Value toJson(blitz::Profile const &p)
   {
     auto obj = matjson::Value::object();
     obj["id"] = p.id;
@@ -325,11 +342,13 @@ struct matjson::Serialize<Profile>
 
 // ! --- Profiles Array ---- !
 template <>
-struct matjson::Serialize<std::vector<Profile>>
+struct matjson::Serialize<std::vector<blitz::Profile>>
 {
-  static geode::Result<std::vector<Profile>> fromJson(
+  static geode::Result<std::vector<blitz::Profile>> fromJson(
       matjson::Value const &value)
   {
+    using namespace blitz;
+
     std::vector<Profile> result;
 
     if (!value.isArray())
@@ -368,7 +387,7 @@ struct matjson::Serialize<std::vector<Profile>>
   }
 
   static matjson::Value toJson(
-      std::vector<Profile> const &profiles)
+      std::vector<blitz::Profile> const &profiles)
   {
     auto array = matjson::Value::array();
 

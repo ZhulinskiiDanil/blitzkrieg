@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <Geode/Geode.hpp>
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 struct StartPosesResult
@@ -13,3 +15,5 @@ struct StartPosesResult
 };
 
 StartPosesResult findStartposesFromCurrentLevel();
+
+} // namespace blitz

@@ -4,10 +4,12 @@
 
 #include <cstdint>
 #include <deque>
-#include <filesystem>
+#include <asp/fs/fs.hpp>
 
 #include "SessionAttempt.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // Log of every attempt since the last reset, saved to session.json.
@@ -29,12 +31,12 @@ public:
   std::time_t getStartedAt() const { return m_startedAt; }
 
   // Writes a readable .txt and a .json next to it, returns the .txt path
-  geode::Result<std::filesystem::path> exportToFile() const;
+  geode::Result<asp::fs::Path> exportToFile() const;
 
 private:
   SessionStore();
 
-  std::filesystem::path getPath() const;
+  asp::fs::Path getPath() const;
   void load();
   void save() const;
   // Many attempts in a row are saved once
@@ -45,3 +47,5 @@ private:
   std::time_t m_startedAt = 0;
   bool m_saveQueued = false;
 };
+
+} // namespace blitz

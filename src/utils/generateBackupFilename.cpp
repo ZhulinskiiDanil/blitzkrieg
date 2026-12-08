@@ -4,6 +4,8 @@
 
 #include "generateBackupFilename.hpp"
 
+namespace blitz
+{
 namespace backup
 {
     std::string generateBackupFilename()
@@ -22,3 +24,5 @@ namespace backup
             timeInfo);
     }
 }
+
+} // namespace blitz

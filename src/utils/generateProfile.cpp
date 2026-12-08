@@ -1,5 +1,7 @@
 #include "generateProfile.hpp"
 
+namespace blitz
+{
 matjson::Value generateProfile(const std::string &profileName, const std::vector<float> &sps)
 {
   Profile profile;
@@ -20,3 +22,5 @@ matjson::Value generateProfile(const std::string &profileName, const std::vector
 
   return matjson::Serialize<Profile>::toJson(profile);
 }
+
+} // namespace blitz

@@ -4,6 +4,8 @@
 #include <ctime>
 #include <string>
 
+namespace blitz
+{
 struct Range
 {
   std::string id;
@@ -31,3 +33,5 @@ struct Range
   int attemptsToComplete = 0;
   int completionCounter = 0;
 };
+
+} // namespace blitz

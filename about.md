@@ -35,6 +35,9 @@ a startpos copy and the original level.
 
 - **<cg>Stage Browser</c>** — inspect completed and upcoming stages
 - **<cg>Stage Graph</c>** — visualize attempts and playtime
+- **<cg>Session Log</c>** — see where every attempt went and why
+- **<cg>Goals</c>** — a daily goal and profile achievements
+- **<cg>Backups</c>** — automatic profile backups you can restore
 - **<cg>Multi-Level Profiles</c>** — track several level copies together
 - **<cg>Noclip & Speedhack Detection</c>** — automatically ignore invalid runs
 - **<cg>Custom Notifications</c>** — feedback for completed runs and stages
@@ -57,13 +60,6 @@ https://youtu.be/3zeuT4ggzZk
 
 **Russian**  
 https://youtu.be/d6jAYVD1144
-
-# Credits
-
-The **Blitzkrieg training method** was originally created by
-**[Rudder](https://www.youtube.com/@TheRealRudder)**.
-
-Blitzkrieg automates the tracking workflow around that training method.
 
 # Support
 

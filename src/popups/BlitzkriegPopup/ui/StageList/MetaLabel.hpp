@@ -3,6 +3,8 @@
 #include <Geode/Geode.hpp>
 #include "../../../../ui/Include.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class MetaLabel : public CCLayer
@@ -17,3 +19,5 @@ public:
   static MetaLabel *create(float width, const std::string &label, const std::string &value);
   bool init(float width, const std::string &label, const std::string &value);
 };
+
+} // namespace blitz

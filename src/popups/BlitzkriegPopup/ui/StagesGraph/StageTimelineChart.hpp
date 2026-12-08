@@ -9,6 +9,8 @@
 #include "../../../../ui/Label.hpp"
 #include "../../../../ui/RectNode.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // Completed stages over time, a step for every stage completion.
@@ -114,3 +116,5 @@ public:
 
   void update(float dt) override;
 };
+
+} // namespace blitz

@@ -9,6 +9,8 @@
 #include "../../utils/getMetaInfoFromStages.hpp"
 #include "../../utils/isStageDeepChecked.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 namespace
@@ -17,7 +19,6 @@ namespace
 
   const char *GOAL_TYPE_KEY = "daily-goal-type";
   const char *GOAL_AMOUNT_KEY = "daily-goal-amount";
-  const char *GOAL_REACHED_KEY = "daily-goal-reached-date";
 
   // ! --- Values of a profile --- !
 
@@ -364,16 +365,4 @@ float getDailyGoalProgress()
   return progress;
 }
 
-bool checkDailyGoalReached()
-{
-  const auto today = getDateKey(std::time(nullptr));
-
-  if (Mod::get()->getSavedValue<std::string>(GOAL_REACHED_KEY, "") == today)
-    return false;
-
-  if (getDailyGoalProgress() < getDailyGoalAmount())
-    return false;
-
-  Mod::get()->setSavedValue<std::string>(GOAL_REACHED_KEY, today);
-  return true;
-}
+} // namespace blitz

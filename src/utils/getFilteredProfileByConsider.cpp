@@ -1,5 +1,7 @@
 #include "./getFilteredProfileByConsider.hpp"
 
+namespace blitz
+{
 Profile getFilteredProfileByConsider(const Profile &profile)
 {
   // Return profile with filtered profile.data.stages
@@ -30,3 +32,5 @@ Profile getFilteredProfileByConsider(const Profile &profile)
   filteredProfile.data.stages = filteredStages;
   return filteredProfile;
 }
+
+} // namespace blitz

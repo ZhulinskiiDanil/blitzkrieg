@@ -15,6 +15,8 @@
 
 #include "../../ui/ToggablePercentagesList.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class EditProfilePopup : public geode::Popup
@@ -44,3 +46,5 @@ private:
 public:
   static EditProfilePopup *create(Profile *profile, GJGameLevel *level);
 };
+
+} // namespace blitz

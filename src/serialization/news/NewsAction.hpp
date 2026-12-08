@@ -2,6 +2,8 @@
 
 #include <string>
 
+namespace blitz
+{
 enum class NewsActionType
 {
   Unknown,
@@ -50,3 +52,5 @@ inline std::string newsActionTypeToString(
     return "unknown";
   }
 }
+
+} // namespace blitz

@@ -5,6 +5,8 @@
 
 #include "../../serialization/news/index.hpp"
 
+namespace blitz
+{
 namespace api::news
 {
   geode::utils::web::WebFuture getNews(
@@ -14,3 +16,5 @@ namespace api::news
   geode::Result<GetNewsResponse> parseGetNewsResponse(
       geode::utils::web::WebResponse const &response);
 }
+
+} // namespace blitz

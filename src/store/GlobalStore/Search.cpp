@@ -1,5 +1,8 @@
 #include "../GlobalStore.hpp"
+#include "../../utils/getLevelKey.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 Profile *GlobalStore::getProfileById(const std::string &profileId)
@@ -23,22 +26,37 @@ Profile *GlobalStore::getProfileByLevel(GJGameLevel *level)
   if (!level)
     return {};
 
-  std::string levelId = level->m_levelID ? utils::numToString(level->m_levelID.value()) : utils::numToString(EditorIDs::getID(level));
+  std::string levelId = getLevelKey(level);
   return getProfileByLevel(levelId);
 }
 
 Profile *GlobalStore::getProfileByLevel(std::string const &levelId)
 {
+  if (auto it = m_levelLinks.find(levelId); it != m_levelLinks.end())
+    return it->second.empty() ? nullptr : getProfileById(it->second);
+
+  // ! The first lookup of a level reads the saved links
+  Profile *linked = nullptr;
+
   for (auto &profile : m_profiles)
   {
     std::string key = levelId + "-" + profile.id;
     auto savedStr = Mod::get()->getSavedValue<std::string>(key);
 
     if (!savedStr.empty())
-      return &profile;
+    {
+      linked = &profile;
+      break;
+    }
   }
 
-  return nullptr;
+  m_levelLinks[levelId] = linked ? linked->id : std::string();
+  return linked;
+}
+
+void GlobalStore::invalidateLevelLinks() const
+{
+  m_levelLinks.clear();
 }
 
 Range GlobalStore::getCurrentRange(std::string const &profileId)
@@ -80,3 +98,5 @@ Range GlobalStore::getCurrentRange(std::string const &profileId)
 
   return {};
 }
+
+} // namespace blitz

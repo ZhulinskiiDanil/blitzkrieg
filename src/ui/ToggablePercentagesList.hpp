@@ -4,6 +4,8 @@
 #include "./Label.hpp"
 #include "../popups/EditStartPosPopup/index.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class ToggablePercentagesList : public CCLayer
@@ -28,3 +30,5 @@ protected:
   void onEditStartpos(CCObject *);
   void onDeleteStartpos(CCObject *);
 };
+
+} // namespace blitz

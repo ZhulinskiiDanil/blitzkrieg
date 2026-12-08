@@ -7,6 +7,8 @@
 #include "../../../../ui/RectNode.hpp"
 #include "../../../../serialization/profile/index.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 enum class StageHeaderStatus
@@ -74,3 +76,5 @@ public:
       StageHeaderStatus status,
       std::string const &currentRangeId);
 };
+
+} // namespace blitz

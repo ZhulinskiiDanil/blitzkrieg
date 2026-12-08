@@ -1,9 +1,13 @@
 #include "../GlobalStore.hpp"
+#include "RunAssignment.hpp"
 #include "RunWindow.hpp"
 #include "../../utils/debugLog.hpp"
 #include "../../utils/getMetaInfoFromStages.hpp"
 #include "../../utils/dateKey.hpp"
+#include "../Settings.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 namespace
@@ -12,6 +16,177 @@ namespace
   std::string formatRange(Range const *range)
   {
     return fmt::format("{:.2f}-{:.2f}%", range->from, range->to);
+  }
+
+  struct OpenStage
+  {
+    Stage *stage = nullptr;
+    // The same numbering as the Stage Browser, -1 when the stage is not considered
+    int consideredIndex = -1;
+  };
+
+  // Attempts always go to the first stage that still has an open range
+  OpenStage findOpenStage(std::vector<Stage> &stages)
+  {
+    int consideredIndex = 0;
+
+    for (auto &stage : stages)
+    {
+      const bool considered = isStageConsidered(stage);
+
+      if (!isStageDeepChecked(stage))
+        return {&stage, considered ? consideredIndex : -1};
+
+      if (considered)
+        ++consideredIndex;
+    }
+
+    return {};
+  }
+
+  // Why this range, in words
+  std::string describeSelection(
+      RunAssignment const &assignment,
+      RunWindow const &run,
+      bool useCoverage)
+  {
+    auto const *range = assignment.range;
+
+    if (!useCoverage)
+    {
+      if (assignment.candidates.size() == 1)
+        return "the only touched run";
+
+      if (range->from <= run.start + RunWindow::eps)
+        return fmt::format(
+            "it starts nearest below the attempt start ({:.2f}%)",
+            run.start);
+
+      return fmt::format(
+          "no run starts below {:.2f}%, this one starts nearest above",
+          run.start);
+    }
+
+    if (assignment.passableInPool == 1)
+      return "the only run it passes";
+
+    if (assignment.passableInPool > 1)
+      return fmt::format(
+          "of {} runs it passes, this one starts nearest to {:.2f}%",
+          assignment.passableInPool,
+          run.start);
+
+    if (assignment.candidates.size() == 1)
+      return fmt::format(
+          "the only touched run, covered by {:.0f}%",
+          run.coverage(range) * 100.f);
+
+    return fmt::format(
+        "it passes none, this one is covered the most ({:.0f}%)",
+        run.coverage(range) * 100.f);
+  }
+
+  // Copies the assignment into the session log entry, with a readable reason
+  void fillReport(
+      SessionAttempt &report,
+      RunAssignment const &assignment,
+      RunWindow const &run,
+      bool useCoverage)
+  {
+    auto const *range = assignment.range;
+
+    for (auto const &candidate : assignment.candidates)
+    {
+      report.candidates.push_back({
+          .rangeId = candidate.range->id,
+          .from = candidate.range->from,
+          .to = candidate.range->to,
+          .overlap = candidate.overlap,
+          .coverage = candidate.coverage,
+          .checked = candidate.checked,
+          .passable = candidate.passable,
+          .selected = candidate.range == range,
+      });
+    }
+
+    if (!range)
+    {
+      report.outcome = AttemptOutcome::Dropped;
+      report.reason = assignment.candidates.empty()
+                          ? fmt::format(
+                                "No run of the open stage was touched by {:.2f}-{:.2f}%, later stages are not checked",
+                                run.start,
+                                run.end)
+                          : "Runs were touched, but none could take the attempt";
+      return;
+    }
+
+    report.pool = assignment.fromChecked
+                      ? "already checked touched ranges"
+                      : "unchecked touched ranges";
+    report.rule = assignment.rule;
+    report.rangeId = range->id;
+    report.rangeFrom = range->from;
+    report.rangeTo = range->to;
+    report.newBest = assignment.newBest;
+    report.attemptNumber = range->attempts;
+
+    const auto why = describeSelection(assignment, run, useCoverage);
+
+    switch (assignment.result)
+    {
+    case AssignmentResult::CountedChecked:
+      report.outcome = AttemptOutcome::CountedChecked;
+      report.reason = fmt::format(
+          "Every touched run is already done, {} {}: {}",
+          assignment.passed ? "passed" : "stats went to",
+          formatRange(range),
+          why);
+      break;
+    case AssignmentResult::RunPassed:
+      report.outcome = AttemptOutcome::RunPassed;
+      report.reason = fmt::format("Passed {}: {}", formatRange(range), why);
+      break;
+    default:
+      report.outcome = AttemptOutcome::Counted;
+      report.reason = fmt::format(
+          "Counted to {}, not passed: {}",
+          formatRange(range),
+          why);
+      break;
+    }
+  }
+
+  // The debug log is the session log entry, written out
+  void logReport(unsigned long long runLogId, SessionAttempt const &report)
+  {
+    if (!isDebugMode())
+      return;
+
+    for (auto const &candidate : report.candidates)
+    {
+      log::info(
+          "[Run #{}][RANGE {:.2f}-{:.2f}] checked={}, passable={}, overlap={:.2f}, coverage={:.1f}%{}",
+          runLogId,
+          candidate.from,
+          candidate.to,
+          candidate.checked,
+          candidate.passable,
+          candidate.overlap,
+          candidate.coverage * 100.f,
+          candidate.selected ? " <- selected" : "");
+    }
+
+    log::info(
+        "[Run #{}][RESULT] {}, stage={}, pool='{}', rule='{}', attempt={}, newBest={}: {}",
+        runLogId,
+        getAttemptOutcomeName(report.outcome),
+        report.stageIndex,
+        report.pool,
+        report.rule,
+        report.attemptNumber,
+        report.newBest,
+        report.reason);
   }
 }
 
@@ -43,15 +218,20 @@ int GlobalStore::checkRun(
   static unsigned long long nextRunLogId = 0;
   const unsigned long long runLogId = ++nextRunLogId;
 
-  const float runDiff = std::abs(runEnd - runStart);
+  // The session log entry is always filled, the debug log is built from it
+  SessionAttempt localReport;
+
+  if (!report)
+    report = &localReport;
+
+  const RunWindow run{runStart, runEnd};
 
   debugLog::info(
-      "[Run #{}][START] profile='{}', run={:.2f}-{:.2f}, length={:.2f}, timePlayed={:.2f}",
+      "[Run #{}][START] profile='{}', run={:.2f}-{:.2f}, timePlayed={:.2f}",
       runLogId,
       profileId,
-      runStart,
-      runEnd,
-      runDiff,
+      run.start,
+      run.end,
       timePlayed);
 
   auto *currentProfile = getProfileById(profileId);
@@ -63,422 +243,69 @@ int GlobalStore::checkRun(
         runLogId,
         profileId);
 
-    if (report)
-    {
-      report->outcome = AttemptOutcome::Dropped;
-      report->reason = "The profile was not found";
-    }
+    report->outcome = AttemptOutcome::Dropped;
+    report->reason = "The profile was not found";
 
     return -1;
   }
 
+  const auto now = std::time(nullptr);
+
   // ! --- Today in the history, every checked attempt counts --- !
-  auto &today = currentProfile->data.history[getDateKey(std::time(nullptr))];
+  auto &today = currentProfile->data.history[getDateKey(now)];
   today.attempts++;
   today.timePlayed += timePlayed;
 
-  if (runStart <= RunWindow::eps)
-    today.bestFromZero = std::max(today.bestFromZero, runEnd);
+  if (run.start <= RunWindow::eps)
+    today.bestFromZero = std::max(today.bestFromZero, run.end);
 
-  Stage *targetStage = nullptr;
-  Range *targetRange = nullptr;
+  // ! --- Pick the range and count the attempt into it --- !
+  const auto open = findOpenStage(currentProfile->data.stages);
 
-  bool progressHasChecked = false;
+  Range *closedRange = nullptr;
   bool isStageClosed = false;
 
-  const RunWindow run{runStart, runEnd};
-
-  std::size_t stageIndex = 0;
-  // The same numbering as the Stage Browser
-  int consideredIndex = 0;
-
-  if (report)
+  if (!open.stage)
   {
     report->outcome = AttemptOutcome::Dropped;
     report->reason = "Every stage is already completed";
   }
-
-  for (auto &stage : currentProfile->data.stages)
+  else
   {
-    if (isStageDeepChecked(stage))
+    const bool useCoverage = settings::isCoverageRunAssignmentEnabled();
+
+    auto assignment = selectRange(*open.stage, run, useCoverage);
+    applyAttempt(assignment, run, timePlayed, now);
+
+    report->stageIndex = open.consideredIndex;
+    fillReport(*report, assignment, run, useCoverage);
+
+    if (assignment.result == AssignmentResult::RunPassed)
     {
-      debugLog::info(
-          "[Run #{}][STAGE {}] skipped: stage is deep-checked",
-          runLogId,
-          stageIndex);
-      ++stageIndex;
+      closedRange = assignment.range;
+      today.runsPassed++;
 
-      if (isStageConsidered(stage))
-        ++consideredIndex;
-
-      continue;
+      if (!settings::areRunNotificationsDisabled())
+      {
+        geode::Notification::create(
+            fmt::format(
+                "Passed {:.2f}-{:.2f} run",
+                closedRange->from,
+                closedRange->to),
+            geode::NotificationIcon::Success,
+            geode::NOTIFICATION_DEFAULT_TIME)
+            ->show();
+      }
     }
 
-    targetStage = &stage;
-
-    if (report)
-      report->stageIndex = isStageConsidered(stage) ? consideredIndex : -1;
-
-    debugLog::info(
-        "[Run #{}][STAGE {}] checking first open stage ({} ranges)",
-        runLogId,
-        stageIndex,
-        stage.ranges.size());
-
-    std::vector<Range *> touchedRanges;
-    std::vector<Range *> uncheckedRanges;
-
-    std::size_t rangeIndex = 0;
-
-    for (auto &range : stage.ranges)
+    // ! --- The stage closes with its last open range --- !
+    if (isStageCompleted(*open.stage))
     {
-      if (!range.consider)
-      {
-        debugLog::info(
-            "[Run #{}][STAGE {}][RANGE {} {:.2f}-{:.2f}] ignored: consider=false",
-            runLogId,
-            stageIndex,
-            rangeIndex,
-            range.from,
-            range.to);
-        ++rangeIndex;
-        continue;
-      }
-
-      const float overlap = run.overlap(&range);
-      const float coverage = run.coverage(&range);
-      const bool touched = run.touches(&range);
-      const bool passable = run.passes(&range);
-
-      debugLog::info(
-          "[Run #{}][STAGE {}][RANGE {} {:.2f}-{:.2f}] checked={}, touched={}, passable={}, overlap={:.2f}, coverage={:.1f}%",
-          runLogId,
-          stageIndex,
-          rangeIndex,
-          range.from,
-          range.to,
-          range.checked,
-          touched,
-          passable,
-          overlap,
-          coverage * 100.0f);
-
-      if (!touched)
-      {
-        ++rangeIndex;
-        continue;
-      }
-
-      touchedRanges.push_back(&range);
-
-      if (report)
-      {
-        report->candidates.push_back({
-            .rangeId = range.id,
-            .from = range.from,
-            .to = range.to,
-            .overlap = overlap,
-            .coverage = coverage,
-            .checked = range.checked,
-            .passable = passable,
-        });
-      }
-
-      if (!range.checked)
-      {
-        uncheckedRanges.push_back(
-            &range);
-      }
-
-      ++rangeIndex;
-    }
-
-    debugLog::info(
-        "[Run #{}][STAGE {}][CANDIDATES] touched={}, uncheckedTouched={}",
-        runLogId,
-        stageIndex,
-        touchedRanges.size(),
-        uncheckedRanges.size());
-
-    if (touchedRanges.empty())
-    {
-      debugLog::warn(
-          "[Run #{}][DROP] No range was touched in first open stage {}; later stages are not checked",
-          runLogId,
-          stageIndex);
-
-      if (report)
-      {
-        report->outcome = AttemptOutcome::Dropped;
-        report->reason = fmt::format(
-            "No run of the open stage was touched by {:.2f}-{:.2f}%, later stages are not checked",
-            runStart,
-            runEnd);
-      }
-
-      break;
-    }
-
-    const bool selectFromChecked = uncheckedRanges.empty();
-
-    const char *selectionPool = selectFromChecked
-                                    ? "already checked touched ranges"
-                                    : "unchecked touched ranges";
-    const char *selectionRule = nullptr;
-
-    Range *statsRange = run.selectStatsRange(
-        selectFromChecked ? touchedRanges : uncheckedRanges,
-        selectFromChecked,
-        selectionRule);
-
-    if (!statsRange)
-    {
-      debugLog::warn(
-          "[Run #{}][DROP] Candidate lists were non-empty, but no stats range was selected in stage {}",
-          runLogId,
-          stageIndex);
-
-      if (report)
-      {
-        report->outcome = AttemptOutcome::Dropped;
-        report->reason = "Runs were touched, but none could take the attempt";
-      }
-
-      break;
-    }
-
-    const auto selectedRangeIndex =
-        static_cast<std::size_t>(
-            statsRange - stage.ranges.data());
-
-    debugLog::info(
-        "[Run #{}][SELECT] stage={}, range={} ({:.2f}-{:.2f}), pool='{}', rule='{}', previouslyChecked={}",
-        runLogId,
-        stageIndex,
-        selectedRangeIndex,
-        statsRange->from,
-        statsRange->to,
-        selectionPool,
-        selectionRule,
-        statsRange->checked);
-
-    // ! Why this run, in words
-    std::string selectionReason;
-
-    if (report)
-    {
-      int passableCount = 0;
-
-      for (auto *range : selectFromChecked ? touchedRanges : uncheckedRanges)
-      {
-        if (run.passes(range))
-          ++passableCount;
-      }
-
-      for (auto &candidate : report->candidates)
-        candidate.selected = candidate.rangeId == statsRange->id;
-
-      report->pool = selectionPool;
-      report->rule = selectionRule ? selectionRule : "";
-      report->rangeId = statsRange->id;
-      report->rangeFrom = statsRange->from;
-      report->rangeTo = statsRange->to;
-
-      if (passableCount == 1)
-        selectionReason = "the only run it passes";
-      else if (passableCount > 1)
-        selectionReason = fmt::format(
-            "of {} runs it passes, this one starts nearest to {:.2f}%",
-            passableCount,
-            runStart);
-      else if (report->candidates.size() == 1)
-        selectionReason = fmt::format(
-            "the only touched run, covered by {:.0f}%",
-            run.coverage(statsRange) * 100.f);
-      else
-        selectionReason = fmt::format(
-            "it passes none, this one is covered the most ({:.0f}%)",
-            run.coverage(statsRange) * 100.f);
-    }
-
-    const auto previousAttempts = statsRange->attempts;
-    const float previousTimePlayed = statsRange->timePlayed;
-
-    statsRange->attempts++;
-    statsRange->timePlayed += timePlayed;
-
-    if (report)
-      report->attemptNumber = statsRange->attempts;
-
-    debugLog::info(
-        "[Run #{}][COUNT] range {:.2f}-{:.2f}: attempt {} -> {}, timePlayed {:.2f} -> {:.2f}",
-        runLogId,
-        statsRange->from,
-        statsRange->to,
-        previousAttempts,
-        statsRange->attempts,
-        previousTimePlayed,
-        statsRange->timePlayed);
-
-    const float bestRunDiff =
-        std::abs(
-            statsRange->bestRunFrom -
-            statsRange->bestRunTo);
-
-    if (bestRunDiff < runDiff)
-    {
-      debugLog::info(
-          "[Run #{}][BEST] range {:.2f}-{:.2f}: best run {:.2f}-{:.2f} replaced with {:.2f}-{:.2f}",
-          runLogId,
-          statsRange->from,
-          statsRange->to,
-          statsRange->bestRunFrom,
-          statsRange->bestRunTo,
-          runStart,
-          runEnd);
-
-      statsRange->bestRunFrom = runStart;
-      statsRange->bestRunTo = runEnd;
-
-      if (report)
-        report->newBest = true;
-    }
-
-    const bool passed =
-        run.passes(statsRange);
-
-    debugLog::info(
-        "[Run #{}][PASS] range {:.2f}-{:.2f}: passed={}, previouslyChecked={}",
-        runLogId,
-        statsRange->from,
-        statsRange->to,
-        passed,
-        statsRange->checked);
-
-    if (statsRange->checked)
-    {
-      if (report)
-      {
-        report->outcome = AttemptOutcome::CountedChecked;
-        report->reason = fmt::format(
-            "Every touched run is already done, {} {}: {}",
-            passed ? "passed" : "stats went to",
-            formatRange(statsRange),
-            selectionReason);
-      }
-
-      if (passed)
-      {
-        statsRange->completionCounter++;
-        debugLog::info(
-            "[Run #{}][COMPLETE] already checked range passed again; completionCounter={}",
-            runLogId,
-            statsRange->completionCounter);
-      }
-      else
-      {
-        debugLog::info(
-            "[Run #{}][STOP] attempt counted for an already checked range, but it did not pass",
-            runLogId);
-      }
-
-      break;
-    }
-
-    if (!passed)
-    {
-      if (report)
-      {
-        report->outcome = AttemptOutcome::Counted;
-        report->reason = fmt::format(
-            "Counted to {}, not passed: {}",
-            formatRange(statsRange),
-            selectionReason);
-      }
-
-      debugLog::info(
-          "[Run #{}][STOP] attempt {} counted for range {:.2f}-{:.2f}, but the range is not completed",
-          runLogId,
-          statsRange->attempts,
-          statsRange->from,
-          statsRange->to);
-      break;
-    }
-
-    if (
-        !Mod::get()->getSettingValue<bool>(
-            "disable-run-notifications"))
-    {
-      geode::Notification::create(
-          fmt::format(
-              "Passed {:.2f}-{:.2f} run",
-              statsRange->from,
-              statsRange->to),
-          geode::NotificationIcon::Success,
-          geode::NOTIFICATION_DEFAULT_TIME)
-          ->show();
-    }
-
-    statsRange->checked = true;
-
-    statsRange->firstRunFrom = runStart;
-    statsRange->firstRunTo = runEnd;
-
-    statsRange->completedAt = std::time(nullptr);
-
-    statsRange->attemptsToComplete =
-        statsRange->attempts;
-
-    statsRange->completionCounter++;
-
-    debugLog::info(
-        "[Run #{}][COMPLETE] range {:.2f}-{:.2f} completed on attempt {}; completionCounter={}",
-        runLogId,
-        statsRange->from,
-        statsRange->to,
-        statsRange->attemptsToComplete,
-        statsRange->completionCounter);
-
-    targetRange = statsRange;
-    progressHasChecked = true;
-    today.runsPassed++;
-
-    if (report)
-    {
-      report->outcome = AttemptOutcome::RunPassed;
-      report->reason = fmt::format(
-          "Passed {}: {}",
-          formatRange(statsRange),
-          selectionReason);
-    }
-
-    break;
-  }
-
-  if (targetStage)
-  {
-    const bool allChecked =
-        std::all_of(
-            targetStage->ranges.begin(),
-            targetStage->ranges.end(),
-            [](const Range &range)
-            {
-              return range.checked ||
-                     !range.consider;
-            });
-
-    debugLog::info(
-        "[Run #{}][STAGE RESULT] all considered ranges checked={}",
-        runLogId,
-        allChecked);
-
-    if (allChecked)
-    {
-      targetStage->checked = true;
+      open.stage->checked = true;
       isStageClosed = true;
       today.stagesClosed++;
 
-      if (report && targetRange)
+      if (closedRange)
       {
         report->outcome = AttemptOutcome::StageClosed;
         report->reason += ", it was the last open run of the stage";
@@ -486,51 +313,27 @@ int GlobalStore::checkRun(
     }
   }
 
-  if (targetRange)
-  {
-    debugLog::info(
-        "[Run #{}][EVENT] sending RunClosedEvent for {:.2f}-{:.2f}, stageClosed={}",
-        runLogId,
-        targetRange->from,
-        targetRange->to,
-        isStageClosed);
+  logReport(runLogId, *report);
 
+  if (closedRange)
+  {
     RunClosedEvent().send(
         runStart,
         runEnd,
         currentProfile,
-        targetRange,
+        closedRange,
         isStageClosed
-            ? targetStage
+            ? open.stage
             : nullptr);
   }
-  else
-  {
-    debugLog::info(
-        "[Run #{}][EVENT] RunClosedEvent not sent because no new range was completed",
-        runLogId);
-  }
-
-  debugLog::info(
-      "[Run #{}][SAVE] saving profile '{}'",
-      runLogId,
-      profileId);
 
   saveProfile(*currentProfile);
 
-  if (progressHasChecked)
-  {
-    const int result = isStageClosed ? 1 : 0;
-    debugLog::info(
-        "[Run #{}][RESULT] return {} (new range completed, stageClosed={})",
-        runLogId,
-        result,
-        isStageClosed);
-    return result;
-  }
+  // 1 a stage was closed, 0 a range was passed, -1 nothing new was completed
+  if (closedRange)
+    return isStageClosed ? 1 : 0;
 
-  debugLog::info(
-      "[Run #{}][RESULT] return -1 (no new range completed)",
-      runLogId);
   return -1;
 }
+
+} // namespace blitz

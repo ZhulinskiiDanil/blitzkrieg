@@ -2,6 +2,8 @@
 
 #include <Geode/Geode.hpp>
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 /** @brief Sizes a CCNode object to a zoom factor by modifying it's contentSize attribute.
@@ -67,3 +69,5 @@ protected:
 
   std::function<void(float)> m_callback;
 };
+
+} // namespace blitz

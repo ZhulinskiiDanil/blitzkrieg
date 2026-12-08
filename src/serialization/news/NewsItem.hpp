@@ -6,6 +6,8 @@
 
 #include "./NewsAction.hpp"
 
+namespace blitz
+{
 enum class NewsType
 {
   Unknown,
@@ -15,7 +17,7 @@ enum class NewsType
   Warning
 };
 
-struct NewsItem
+struct BlitzNewsItem
 {
   std::string id;
   NewsType type = NewsType::Unknown;
@@ -68,3 +70,5 @@ inline std::string newsTypeToString(
     return "unknown";
   }
 }
+
+} // namespace blitz

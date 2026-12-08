@@ -1,5 +1,7 @@
 #include "MetaTable.hpp"
 
+namespace blitz
+{
 MetaTable *MetaTable::create(const std::vector<MetaData> &data, float width, MetaTablePadding padding)
 {
   auto *ret = new MetaTable();
@@ -59,3 +61,5 @@ void MetaTable::setData(const std::vector<MetaData> &data)
   this->setContentSize({m_width,
                         m_inner->getContentSize().height + m_padding.top + m_padding.bottom});
 }
+
+} // namespace blitz

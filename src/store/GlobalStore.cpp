@@ -1,5 +1,7 @@
 #include "GlobalStore.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 GlobalStore *GlobalStore::get()
@@ -12,7 +14,7 @@ GlobalStore::GlobalStore()
 {
   auto indexPath = getProfilesDir() / "index.json";
 
-  if (std::filesystem::exists(indexPath))
+  if (asp::fs::exists(indexPath))
   {
     m_profiles = loadProfiles();
     return;
@@ -26,3 +28,5 @@ GlobalStore::GlobalStore()
 
   saveProfileIndex();
 }
+
+} // namespace blitz

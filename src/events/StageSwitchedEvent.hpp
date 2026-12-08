@@ -4,6 +4,8 @@
 
 #include "../serialization/profile/index.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // stageIndex is the index among considered stages, totalStages is their count
@@ -12,3 +14,5 @@ class StageSwitchedEvent : public Event<StageSwitchedEvent, bool(int stageIndex,
 public:
   using Event::Event;
 };
+
+} // namespace blitz

@@ -5,6 +5,8 @@
 #include "../../../../store/BackupStore/BackupStore.hpp"
 #include "../../../../ui/RectNode.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // Backups tab: every backup of the profiles, newest first,
@@ -45,3 +47,5 @@ public:
   static BackupsLayer *create(const CCSize &size);
   bool init(const CCSize &size);
 };
+
+} // namespace blitz

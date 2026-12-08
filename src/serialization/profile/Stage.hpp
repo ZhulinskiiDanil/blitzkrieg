@@ -4,6 +4,8 @@
 #include <vector>
 #include "Range.hpp"
 
+namespace blitz
+{
 struct Stage
 {
   std::string id;
@@ -17,3 +19,5 @@ struct Stage
 
   std::vector<Range> ranges;
 };
+
+} // namespace blitz

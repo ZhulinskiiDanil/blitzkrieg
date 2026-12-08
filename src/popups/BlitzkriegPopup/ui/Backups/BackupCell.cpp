@@ -1,7 +1,10 @@
 #include "BackupCell.hpp"
 
 #include <fmt/chrono.h>
+#include "../../../../utils/streamerMode.hpp"
 
+namespace blitz
+{
 namespace
 {
   const ccColor4B CELL_COLOR{40, 40, 40, 255};
@@ -32,15 +35,6 @@ namespace
       return fmt::format("{:%b %d, %H:%M}", local);
 
     return fmt::format("{:%b %d %Y, %H:%M}", local);
-  }
-
-  // The same rule as the profile list
-  std::string getDisplayName(std::string name)
-  {
-    if (Mod::get()->getSettingValue<bool>("enable-streamer-mode") && !name.empty())
-      name = name.substr(0, 1) + "...";
-
-    return name;
   }
 }
 
@@ -156,7 +150,7 @@ bool BackupCell::init(BackupInfo const &info, float width)
     // A restore notes the backup id, other reasons a profile name
     parts.push_back(info.reason == BackupReason::BeforeRestore
                         ? fmt::format("Restoring {}", info.note)
-                        : getDisplayName(info.note));
+                        : streamer::displayName(info.note));
   }
 
   if (!info.profileNames.empty())
@@ -165,7 +159,7 @@ bool BackupCell::init(BackupInfo const &info, float width)
     const std::size_t shown = std::min<std::size_t>(info.profileNames.size(), 3);
 
     for (std::size_t i = 0; i < shown; ++i)
-      names += (i ? ", " : "") + getDisplayName(info.profileNames[i]);
+      names += (i ? ", " : "") + streamer::displayName(info.profileNames[i]);
 
     if (info.profileNames.size() > shown)
       names += fmt::format(" +{}", info.profileNames.size() - shown);
@@ -205,3 +199,5 @@ void BackupCell::onDelete(CCObject *)
   if (onDeleteRequested)
     onDeleteRequested(m_info);
 }
+
+} // namespace blitz

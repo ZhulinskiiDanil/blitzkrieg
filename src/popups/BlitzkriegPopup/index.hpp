@@ -3,7 +3,7 @@
 #include <optional>
 #include <string>
 
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include <cvolton.level-id-api/EditorIDs.hpp>
 
 #include <Geode/Geode.hpp>
 #include <Geode/loader/Event.hpp>
@@ -36,6 +36,8 @@
 #include "../../utils/formatTimePlayed.hpp"
 #include "../../utils/getMetaInfoFromStages.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 class BlitzkriegPopup : public geode::Popup
@@ -101,3 +103,5 @@ private:
 public:
   static BlitzkriegPopup *create(GJGameLevel *);
 };
+
+} // namespace blitz

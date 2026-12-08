@@ -1,13 +1,15 @@
 #include "../GlobalStore.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
-std::filesystem::path GlobalStore::getProfilesDir() const
+asp::fs::Path GlobalStore::getProfilesDir() const
 {
   return Mod::get()->getSaveDir() / "profiles";
 }
 
-std::filesystem::path GlobalStore::getProfilePath(
+asp::fs::Path GlobalStore::getProfilePath(
     std::string const &profileId) const
 {
   return getProfilesDir() / fmt::format("{}.json", profileId);
@@ -21,12 +23,9 @@ void GlobalStore::saveProfile(Profile const &profile) const
     return;
   }
 
-  std::error_code ec;
-  std::filesystem::create_directories(getProfilesDir(), ec);
-
-  if (ec)
+  if (auto result = asp::fs::createDirAll(getProfilesDir()); result.isErr())
   {
-    log::error("Failed to create profiles directory: {}", ec.message());
+    log::error("Failed to create profiles directory: {}", result.unwrapErr().message());
     return;
   }
 
@@ -44,14 +43,14 @@ void GlobalStore::saveProfile(Profile const &profile) const
 
 void GlobalStore::saveProfileIndex() const
 {
-  std::error_code ec;
-  std::filesystem::create_directories(getProfilesDir(), ec);
+  // The list or its order changed
+  invalidateLevelLinks();
 
-  if (ec)
+  if (auto result = asp::fs::createDirAll(getProfilesDir()); result.isErr())
   {
     log::error(
         "Failed to create profiles directory: {}",
-        ec.message());
+        result.unwrapErr().message());
     return;
   }
 
@@ -78,6 +77,7 @@ void GlobalStore::saveProfileIndex() const
 void GlobalStore::reloadProfiles()
 {
   m_profiles = loadProfiles();
+  invalidateLevelLinks();
 }
 
 std::vector<Profile>
@@ -176,3 +176,5 @@ GlobalStore::loadProfiles() const
 
   return profiles;
 }
+
+} // namespace blitz

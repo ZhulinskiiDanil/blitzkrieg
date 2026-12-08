@@ -3,14 +3,12 @@
 #include "../../popups/BlitzkriegPopup/index.hpp"
 #include "../../utils/selectJsonFile.hpp"
 
-using namespace geode::prelude;
-
 class $modify(BlitzEndLevelLayer, EndLevelLayer)
 {
     struct Fields
     {
-        CCSprite *m_logoSpr;
-        CCMenuItemSpriteExtra *m_modBtn;
+        cocos2d::CCSprite *m_logoSpr = nullptr;
+        CCMenuItemSpriteExtra *m_modBtn = nullptr;
     };
 
 private:
@@ -19,9 +17,10 @@ private:
 public:
     void customSetup();
 
-    void onHideLayer(CCObject *sender)
+    void onHideLayer(cocos2d::CCObject *sender)
     {
         EndLevelLayer::onHideLayer(sender);
-        m_fields->m_modBtn->setVisible(!m_hidden);
+        if (m_fields->m_modBtn)
+            m_fields->m_modBtn->setVisible(!m_hidden);
     }
 };

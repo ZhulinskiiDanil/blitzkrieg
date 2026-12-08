@@ -19,6 +19,8 @@
 #include "../../../../utils/ui/fitLabelWidth.hpp"
 #include "../../../EditProfilePopup/index.hpp"
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // A row of the profiles list.
@@ -86,3 +88,5 @@ public:
   Profile const &getProfile() const { return m_profile; }
   bool isCurrentProfile() const { return m_isCurrent; }
 };
+
+} // namespace blitz

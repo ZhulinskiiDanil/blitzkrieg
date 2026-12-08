@@ -2,6 +2,8 @@
 
 #include <Geode/Geode.hpp>
 
+namespace blitz
+{
 using namespace geode::prelude;
 
 // Additional function for safely parsing value
@@ -16,3 +18,5 @@ T getOr(matjson::Value const &value, std::string_view key, T fallback)
 
   return fallback;
 }
+
+} // namespace blitz

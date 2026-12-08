@@ -6,6 +6,8 @@
 #include <vector>
 #include "Stage.hpp"
 
+namespace blitz
+{
 // What happened on one day, local time
 struct DayStats
 {
@@ -26,3 +28,5 @@ struct ProfileData
   // When each achievement was unlocked, keyed by its id
   std::map<std::string, std::time_t> achievements;
 };
+
+} // namespace blitz
