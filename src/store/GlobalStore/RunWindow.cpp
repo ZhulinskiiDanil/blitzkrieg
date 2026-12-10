@@ -35,9 +35,15 @@ bool RunWindow::touches(Range const *range) const
   return overlap(range) > eps;
 }
 
+bool RunWindow::startsAtOrBelow(Range const *range) const
+{
+  return range->from <= start + startTolerance;
+}
+
 bool RunWindow::passes(Range const *range) const
 {
-  return start <= range->from + eps &&
+  // The attempt began at the range start or before it, and reached its end
+  return start <= range->from + startTolerance &&
          end + eps >= range->to;
 }
 
@@ -157,10 +163,10 @@ bool RunWindow::isBetterNearestStart(
     return true;
 
   const bool candidateBelow =
-      candidate->from <= start + eps;
+      startsAtOrBelow(candidate);
 
   const bool currentBelow =
-      current->from <= start + eps;
+      startsAtOrBelow(current);
 
   // A range that already began at the attempt start beats one that begins later
   if (candidateBelow != currentBelow)

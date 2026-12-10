@@ -1,3 +1,7 @@
+# v2.4.2
+- Fixed attempts from a start position going to the previous run: the player spawns a little behind the start position, so an attempt from 30.73% started at 30.72% and was counted for the run that starts at 21.03%. A run is now passed and picked when the attempt starts within 0.1% of its start
+- Attempts already counted for the wrong run stay there
+
 # v2.4.1
 - Fixed attempts being ignored with the reason "Damage was ignored" for some players, so runs were not counted. The mod was reading a value the game no longer sets in 2.2091
 - Ignore Damage is still detected: an attempt is not counted when the option was on at any point of it

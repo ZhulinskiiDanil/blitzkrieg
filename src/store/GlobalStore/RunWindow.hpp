@@ -12,6 +12,14 @@ struct RunWindow
 {
   static constexpr float eps = 0.01f;
 
+  // How far apart an attempt start and a range start may be and still be the same point.
+  // The player spawns a little behind the start position: in 2.2091 the attempt from
+  // a start position at 30.73% starts at 30.72%, more than eps below the range
+  static constexpr float startTolerance = 0.1f;
+
+  // The range begins at the attempt start or before it
+  bool startsAtOrBelow(Range const *range) const;
+
   float start = 0.f;
   float end = 0.f;
 

@@ -145,6 +145,22 @@ namespace
     const RunWindow noisy{20.005f, 39.995f};
     CHECK(noisy.passes(&range));
 
+    // The player spawns a little behind or after the start position: still the same start
+    const RunWindow spawnBehind{19.99f, 40.f};
+    CHECK(spawnBehind.startsAtOrBelow(&range));
+    CHECK(spawnBehind.passes(&range));
+
+    const RunWindow spawnAfter{20.05f, 40.f};
+    CHECK(spawnAfter.startsAtOrBelow(&range));
+    CHECK(spawnAfter.passes(&range));
+
+    // A real later start does not pass, a range that begins later is not at the start
+    const RunWindow startedLater{20.2f, 40.f};
+    CHECK(!startedLater.passes(&range));
+
+    const RunWindow startedEarlier{19.8f, 40.f};
+    CHECK(!startedEarlier.startsAtOrBelow(&range));
+
     // A range without length is never covered
     Range empty;
     empty.from = 30.f;
@@ -443,6 +459,52 @@ namespace
     CHECK(!isStageCompleted(open));
   }
 
+  // ! --- The attempt from a start position starts a little below it --- !
+
+  // The screenshots show two decimals: 30.73% is 30.734 and the attempt 30.72% is 30.721,
+  // just over eps apart
+  void testSpawnOffset()
+  {
+    {
+      // Reported on 2.2091: 30.72-78.66 went to 21.03-63.05 instead of passing 30.73-74.83
+      auto stage = makeStage({{11.714f, 50.804f}, {21.034f, 63.054f}, {30.734f, 74.834f}, {40.384f, 87.404f}});
+      const auto result = play(stage, 30.721f, 78.66f);
+
+      CHECK(idOf(result) == "30-74");
+      CHECK(result.result == AssignmentResult::RunPassed);
+      CHECK(find(stage, "30-74").checked);
+      CHECK(find(stage, "21-63").attempts == 0);
+    }
+
+    {
+      // The same with 21.02-86.47: it went to 11.71-50.80
+      auto stage = makeStage({{11.714f, 50.804f}, {21.034f, 63.054f}, {30.734f, 74.834f}, {40.384f, 87.404f}});
+      const auto result = play(stage, 21.021f, 86.47f);
+
+      CHECK(idOf(result) == "21-63");
+      CHECK(result.result == AssignmentResult::RunPassed);
+      CHECK(find(stage, "11-50").attempts == 0);
+    }
+
+    {
+      // A death right after the spawn still counts for the range of that start position
+      auto stage = makeStage({{11.714f, 50.804f}, {21.034f, 63.054f}, {30.734f, 74.834f}});
+      const auto result = play(stage, 30.721f, 41.18f);
+
+      CHECK(idOf(result) == "30-74");
+      CHECK(result.result == AssignmentResult::Counted);
+    }
+
+    {
+      // The coverage rule passes it too
+      auto stage = makeStage({{21.034f, 63.054f}, {30.734f, 74.834f}});
+      const auto result = play(stage, 30.721f, 78.66f, true);
+
+      CHECK(idOf(result) == "30-74");
+      CHECK(result.result == AssignmentResult::RunPassed);
+    }
+  }
+
   // ! --- selectRange alone changes nothing --- !
 
   void testSelectIsPure()
@@ -485,6 +547,7 @@ int main()
       {"a range that is already done", testCheckedRange},
       {"stage completion", testStageCompleted},
       {"selectRange changes nothing", testSelectIsPure},
+      {"spawn a little below the start position", testSpawnOffset},
   };
 
   for (auto const &test : tests)
