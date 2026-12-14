@@ -2,7 +2,7 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PauseLayer.hpp>
-#include <cvolton.level-id-api/EditorIDs.hpp>
+#include <cvolton.level-id-api/include/EditorIDs.hpp>
 
 #include <asp/fs/fs.hpp>
 #include <string>

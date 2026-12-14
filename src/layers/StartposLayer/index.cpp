@@ -87,9 +87,8 @@ bool BlitzStartPosLayer::init()
   m_searchBar->setAnchorPoint({0, 0.5f});
   m_searchBar->ignoreAnchorPointForPosition(true);
   m_searchBar->setPosition({6, 0});
-  m_searchBar->setAlignment(Label::Alignment::Left);
-  m_searchBar->setPlaceholderScale(0.70f);
-  m_searchBar->setFontScale(0.70f);
+  m_searchBar->setTextAlign(TextInputAlign::Left);
+  m_searchBar->getInputNode()->setLabelPlaceholderScale(0.70f);
   m_searchBar->setCallback([this](std::string val)
                            { m_query = val; });
   m_searchBar->setID("search-bar");
@@ -510,7 +509,7 @@ void BlitzStartPosLayer::keyBackClicked()
 void BlitzStartPosLayer::onExit()
 {
   if (m_searchBar)
-    m_searchBar->unfocus();
+    m_searchBar->defocus();
 
   auto glm = GameLevelManager::get();
 

@@ -28,31 +28,42 @@ namespace
     return path.string();
   }
 
+  // Geode 5: the folders are read with std::filesystem, asp has no directory iterators here.
+  // Every call takes an error_code, nothing throws
+
+  // The files of a folder, not its subfolders
+  std::vector<std::filesystem::path> listFiles(asp::fs::Path const &dir)
+  {
+    std::vector<std::filesystem::path> files;
+    std::error_code ec;
+
+    for (std::filesystem::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
+    {
+      std::error_code typeError;
+
+      if (it->is_regular_file(typeError))
+        files.push_back(it->path());
+    }
+
+    return files;
+  }
+
   // Copies the files of a folder, not its subfolders
   geode::Result<> copyFiles(asp::fs::Path const &from, asp::fs::Path const &to)
   {
     if (auto result = asp::fs::createDirAll(to); result.isErr())
       return geode::Err(fmt::format("Failed to create {}: {}", toString(to), result.unwrapErr().message()));
 
-    auto entries = asp::fs::iterDir(from);
+    std::error_code ec;
 
-    if (entries.isErr())
-      return geode::Err(fmt::format("Failed to read {}: {}", toString(from), entries.unwrapErr().message()));
+    if (!std::filesystem::is_directory(from, ec))
+      return geode::Err(fmt::format("Failed to read {}", toString(from)));
 
-    for (auto const &entry : entries.unwrap())
+    for (auto const &path : listFiles(from))
     {
-      if (entry.isErr() || !entry.unwrap().isFile())
-        continue;
-
-      auto const &path = entry.unwrap().path;
-      const auto name = path.filename();
-
-      if (!name)
-        continue;
-
       // asp::fs::copy replaces an existing file
-      if (auto result = asp::fs::copy(path, to / *name); result.isErr())
-        return geode::Err(fmt::format("Failed to copy {}: {}", toString(*name), result.unwrapErr().message()));
+      if (auto result = asp::fs::copy(path, to / path.filename()); result.isErr())
+        return geode::Err(fmt::format("Failed to copy {}: {}", toString(path.filename()), result.unwrapErr().message()));
     }
 
     return geode::Ok();
@@ -61,19 +72,19 @@ namespace
   std::uintmax_t getFolderSize(asp::fs::Path const &path)
   {
     std::uintmax_t size = 0;
+    std::error_code ec;
 
-    auto entries = asp::fs::iterDirRecursive(path);
-
-    if (entries.isErr())
-      return size;
-
-    for (auto const &entry : entries.unwrap())
+    for (std::filesystem::recursive_directory_iterator it(path, ec), end; !ec && it != end; it.increment(ec))
     {
-      if (entry.isErr() || !entry.unwrap().isFile())
+      std::error_code fileError;
+
+      if (!it->is_regular_file(fileError))
         continue;
 
-      if (auto fileSize = asp::fs::fileSize(entry.unwrap().path); fileSize.isOk())
-        size += fileSize.unwrap();
+      const auto fileSize = it->file_size(fileError);
+
+      if (!fileError)
+        size += fileSize;
     }
 
     return size;
@@ -81,18 +92,10 @@ namespace
 
   bool isEmptyDir(asp::fs::Path const &path)
   {
-    auto entries = asp::fs::iterDir(path);
+    std::error_code ec;
+    std::filesystem::directory_iterator it(path, ec);
 
-    if (entries.isErr())
-      return true;
-
-    for (auto const &entry : entries.unwrap())
-    {
-      if (entry.isOk())
-        return false;
-    }
-
-    return true;
+    return ec || it == std::filesystem::directory_iterator();
   }
 
   // Backup ids are folder names made by create(), nothing else is touched
@@ -160,7 +163,7 @@ geode::Result<BackupInfo> BackupStore::create(BackupReason reason, std::string c
 
   if (auto result = copyFiles(profilesDir, path / PROFILES_FOLDER); result.isErr())
   {
-    (void)asp::fs::removeDirAll(path, false);
+    (void)asp::fs::removeDirAll(path);
     return geode::Err(result.unwrapErr());
   }
 
@@ -229,24 +232,18 @@ std::vector<BackupInfo> BackupStore::list() const
 {
   std::vector<BackupInfo> backups;
 
-  auto entries = asp::fs::iterDir(getDir());
+  std::error_code ec;
 
-  if (entries.isErr())
-    return backups;
-
-  for (auto const &entry : entries.unwrap())
+  for (std::filesystem::directory_iterator it(getDir(), ec), end; !ec && it != end; it.increment(ec))
   {
-    if (entry.isErr() || !entry.unwrap().isDir())
-      continue;
+    std::error_code typeError;
 
-    const auto name = entry.unwrap().path.filename();
-
-    if (!name)
+    if (!it->is_directory(typeError))
       continue;
 
     BackupInfo info;
-    info.path = entry.unwrap().path;
-    info.id = toString(*name);
+    info.path = it->path();
+    info.id = toString(it->path().filename());
 
     if (auto meta = file::readJson(info.path / META_FILE); meta.isOk())
     {
@@ -261,8 +258,13 @@ std::vector<BackupInfo> BackupStore::list() const
     // A folder without meta still shows up, dated by the folder itself
     if (info.createdAt <= 0)
     {
-      if (auto meta = asp::fs::metadata(info.path); meta.isOk() && meta.unwrap().modifiedAt)
-        info.createdAt = meta.unwrap().modifiedAt->to_time_t();
+      std::error_code timeError;
+      const auto modified = std::filesystem::last_write_time(info.path, timeError);
+
+      if (!timeError)
+        info.createdAt = std::chrono::system_clock::to_time_t(
+            std::chrono::time_point_cast<std::chrono::system_clock::duration>(
+                modified - std::filesystem::file_time_type::clock::now() + std::chrono::system_clock::now()));
     }
 
     info.size = getFolderSize(info.path);
@@ -294,14 +296,8 @@ geode::Result<> BackupStore::restore(std::string const &id)
   // ! Replace the files, the folder itself stays
   const auto profilesDir = getProfilesDir();
 
-  if (auto entries = asp::fs::iterDir(profilesDir); entries.isOk())
-  {
-    for (auto const &entry : entries.unwrap())
-    {
-      if (entry.isOk() && entry.unwrap().isFile())
-        (void)asp::fs::removeFile(entry.unwrap().path);
-    }
-  }
+  for (auto const &path : listFiles(profilesDir))
+    (void)asp::fs::removeFile(path);
 
   if (auto result = copyFiles(source, profilesDir); result.isErr())
     return result;
@@ -317,7 +313,7 @@ geode::Result<> BackupStore::remove(std::string const &id)
   if (!isValidId(id))
     return geode::Err("Invalid backup");
 
-  if (auto result = asp::fs::removeDirAll(getDir() / id, false); result.isErr())
+  if (auto result = asp::fs::removeDirAll(getDir() / id); result.isErr())
     return geode::Err(fmt::format("Failed to delete the backup: {}", result.unwrapErr().message()));
 
   return geode::Ok();

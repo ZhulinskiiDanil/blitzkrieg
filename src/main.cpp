@@ -78,9 +78,10 @@ class $modify(BlitzPlayLayer, PlayLayer)
     }
 
 public:
-    bool init(GJGameLevel *level, bool dontCreateObjects)
+    // GD 2.2081 has the replay flag the later versions dropped
+    bool init(GJGameLevel *level, bool useReplay, bool dontCreateObjects)
     {
-        if (!PlayLayer::init(level, dontCreateObjects))
+        if (!PlayLayer::init(level, useReplay, dontCreateObjects))
             return false;
 
         prepareSfx();
@@ -99,7 +100,7 @@ public:
 
                 auto req = utils::web::WebRequest()
                                .bodyMultipart(form)
-                               .timeout(asp::Duration::fromSecs(15))
+                               .timeout(std::chrono::seconds(15))
                                .post(webhook);
 
                 m_fields->m_task.spawn(

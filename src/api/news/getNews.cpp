@@ -26,7 +26,7 @@ web::WebFuture api::news::getNews(
       "limit",
       fmt::format("{}", limit));
 
-  request.timeout(asp::Duration::fromSecs(15));
+  request.timeout(std::chrono::seconds(15));
 
   return request.get(
       fmt::format("{}/news", API_URL));

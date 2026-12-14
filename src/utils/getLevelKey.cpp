@@ -1,7 +1,7 @@
 #include "getLevelKey.hpp"
 
 #include <Geode/Geode.hpp>
-#include <cvolton.level-id-api/EditorIDs.hpp>
+#include <cvolton.level-id-api/include/EditorIDs.hpp>
 
 namespace blitz
 {

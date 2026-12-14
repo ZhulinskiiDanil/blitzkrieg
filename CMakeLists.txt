@@ -15,6 +15,9 @@ project(blitzkrieg VERSION 2.4.3)
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
+# Geode 5 branch: fills the gaps between the Geode 6 API the code is written for and Geode 5
+target_precompile_headers(${PROJECT_NAME} PRIVATE src/compat/geode5.hpp)
+
 if (NOT DEFINED ENV{GEODE_SDK})
     message(FATAL_ERROR "Unable to find Geode SDK! Please define GEODE_SDK environment variable to point to Geode")
 else()

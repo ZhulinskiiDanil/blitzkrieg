@@ -10,8 +10,7 @@
 - Ignore Damage is still detected: an attempt is not counted when the option was on at any point of it
 
 # v2.4.0
-- Updated to Geometry Dash 2.2091 and Geode 6.1.0
-- The Blitzkrieg progression bar is shown in the new pause menu of 2.2091, under the progress bar of the game
+- This build is for Geometry Dash 2.2081 and Geode 5.11.2. The same version for Geometry Dash 2.2091 needs Geode 6
 - Changed how an attempt picks its run: it now goes to the run that starts nearest below the point where the attempt started. With runs 10-30, 20-30 and 30-40, an attempt 13-40 is counted for 10-30
 - The previous coverage rules are still available as the **Coverage-based run assignment** setting, off by default
 - Added a Session tab: a log of every attempt with the run it went to and the reason, export and reset
