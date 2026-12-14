@@ -24,6 +24,15 @@ Create a profile, play the level, and let the mod track your **runs, stages, att
 - **Streamer Mode**
 - **Curated startpos copies**
 
+## Versions
+
+Blitzkrieg is released for two versions of Geometry Dash, with the same features and fixes:
+
+| Geometry Dash | Geode | GitHub release | Branch |
+| --- | --- | --- | --- |
+| 2.2091 | 6 | `vX.Y.Z` | `main` |
+| 2.2081 | 5 | `vX.Y.Z-geode5` | `geode-5` |
+
 ## Quick Start
 
 1. Create or find a level copy with **start positions**. Around **12-18 start positions** is recommended.
