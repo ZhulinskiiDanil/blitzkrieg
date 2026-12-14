@@ -1,3 +1,6 @@
+# v2.4.3
+- Fixed a lag spike after every death on a level with a linked profile. The whole Session log, up to 5000 attempts, was turned into JSON and written to disk on each death, so the spike grew the longer you played. Each attempt is now turned into JSON once, and the Session log and the profiles are written to disk in the background
+
 # v2.4.2
 - Fixed attempts from a start position going to the previous run: the player spawns a little behind the start position, so an attempt from 30.73% started at 30.72% and was counted for the run that starts at 21.03%. A run is now passed and picked when the attempt starts within 0.1% of its start
 - Attempts already counted for the wrong run stay there

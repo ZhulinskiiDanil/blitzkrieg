@@ -1,5 +1,6 @@
 #include "../GlobalStore.hpp"
 #include "../../utils/debugLog.hpp"
+#include "../../utils/backgroundWriter.hpp"
 #include "../BackupStore/BackupStore.hpp"
 
 namespace blitz
@@ -109,6 +110,9 @@ void GlobalStore::removeProfileById(std::string const &id)
       m_profiles.end());
 
   const auto profilePath = getProfilePath(id);
+
+  // A queued save of the profile would bring the file back
+  backgroundWriter::flush();
 
   if (asp::fs::exists(profilePath))
   {

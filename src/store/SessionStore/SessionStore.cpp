@@ -3,6 +3,7 @@
 #include <fmt/chrono.h>
 
 #include "../../events/SessionChangedEvent.hpp"
+#include "../../utils/backgroundWriter.hpp"
 
 namespace blitz
 {
@@ -78,33 +79,57 @@ void SessionStore::load()
     for (auto const &item : attempts.unwrap())
     {
       if (auto attempt = item.as<SessionAttempt>(); attempt.isOk())
-        m_attempts.push_back(attempt.unwrap());
+        push(attempt.unwrap());
     }
   }
-
-  while (m_attempts.size() > MAX_ATTEMPTS)
-    m_attempts.pop_front();
 
   if (!m_attempts.empty())
     m_nextId = std::max(m_nextId, m_attempts.back().id + 1);
 }
 
+void SessionStore::push(SessionAttempt attempt)
+{
+  const matjson::Value json = attempt;
+
+  m_attemptsJson.push_back(std::make_shared<const std::string>(json.dump(matjson::NO_INDENTATION)));
+  m_attempts.push_back(std::move(attempt));
+
+  while (m_attempts.size() > MAX_ATTEMPTS)
+  {
+    m_attempts.pop_front();
+    m_attemptsJson.pop_front();
+  }
+}
+
 void SessionStore::save() const
 {
-  auto attempts = matjson::Value::array();
+  // Only shared pointers are copied here, the file is put together and written in the background
+  std::vector<std::shared_ptr<const std::string>> attempts(m_attemptsJson.begin(), m_attemptsJson.end());
 
-  for (auto const &attempt : m_attempts)
-    attempts.push(attempt);
+  backgroundWriter::write(
+      getPath(),
+      [attempts = std::move(attempts), startedAt = m_startedAt, nextId = m_nextId]
+      {
+        std::size_t size = 64;
 
-  auto json = matjson::Value::object();
-  json["startedAt"] = m_startedAt;
-  json["nextId"] = m_nextId;
-  json["attempts"] = attempts;
+        for (auto const &attempt : attempts)
+          size += attempt->size() + 1;
 
-  auto result = file::writeStringSafe(getPath(), json.dump(matjson::NO_INDENTATION));
+        std::string text;
+        text.reserve(size);
+        text += fmt::format(R"({{"startedAt":{},"nextId":{},"attempts":[)", startedAt, nextId);
 
-  if (result.isErr())
-    log::error("Failed to save the session log: {}", result.unwrapErr());
+        for (std::size_t i = 0; i < attempts.size(); ++i)
+        {
+          if (i > 0)
+            text += ',';
+
+          text += *attempts[i];
+        }
+
+        text += "]}";
+        return text;
+      });
 }
 
 void SessionStore::queueSave()
@@ -125,10 +150,7 @@ void SessionStore::queueSave()
 void SessionStore::add(SessionAttempt attempt)
 {
   attempt.id = m_nextId++;
-  m_attempts.push_back(std::move(attempt));
-
-  while (m_attempts.size() > MAX_ATTEMPTS)
-    m_attempts.pop_front();
+  push(std::move(attempt));
 
   queueSave();
   SessionChangedEvent().send();
@@ -137,6 +159,7 @@ void SessionStore::add(SessionAttempt attempt)
 void SessionStore::reset()
 {
   m_attempts.clear();
+  m_attemptsJson.clear();
   m_nextId = 1;
   m_startedAt = std::time(nullptr);
 

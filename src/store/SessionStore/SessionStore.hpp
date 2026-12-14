@@ -4,6 +4,8 @@
 
 #include <cstdint>
 #include <deque>
+#include <memory>
+#include <string>
 #include <asp/fs/fs.hpp>
 
 #include "SessionAttempt.hpp"
@@ -21,7 +23,7 @@ public:
 
   static SessionStore *get();
 
-  // Gives the attempt its id, saves on the next frame and sends SessionChangedEvent
+  // Gives the attempt its id, saves in the background and sends SessionChangedEvent
   void add(SessionAttempt attempt);
   void reset();
 
@@ -42,7 +44,13 @@ private:
   // Many attempts in a row are saved once
   void queueSave();
 
+  // Keeps both lists the same length, drops the oldest past MAX_ATTEMPTS
+  void push(SessionAttempt attempt);
+
   std::deque<SessionAttempt> m_attempts;
+  // The JSON of every attempt, made once when it is added. A save only joins them,
+  // so it does not turn thousands of attempts into JSON again on every death
+  std::deque<std::shared_ptr<const std::string>> m_attemptsJson;
   std::uint64_t m_nextId = 1;
   std::time_t m_startedAt = 0;
   bool m_saveQueued = false;

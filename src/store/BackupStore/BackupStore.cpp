@@ -7,6 +7,7 @@
 #include "../GlobalStore.hpp"
 #include "../../events/ProfilesChangedEvent.hpp"
 #include "../../utils/getOr.hpp"
+#include "../../utils/backgroundWriter.hpp"
 
 namespace blitz
 {
@@ -139,6 +140,9 @@ asp::fs::Path BackupStore::getDir() const
 geode::Result<BackupInfo> BackupStore::create(BackupReason reason, std::string const &note)
 {
   const auto profilesDir = getProfilesDir();
+
+  // The backup copies the files as they were last saved
+  backgroundWriter::flush();
 
   if (!asp::fs::exists(profilesDir) || isEmptyDir(profilesDir))
     return geode::Err("There are no profiles to back up");

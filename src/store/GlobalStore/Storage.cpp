@@ -1,4 +1,5 @@
 #include "../GlobalStore.hpp"
+#include "../../utils/backgroundWriter.hpp"
 
 namespace blitz
 {
@@ -30,15 +31,11 @@ void GlobalStore::saveProfile(Profile const &profile) const
   }
 
   matjson::Value json = profile;
-  auto result = geode::utils::file::writeStringSafe(
+
+  // Saved after every attempt: the disk is left to the background thread
+  backgroundWriter::write(
       getProfilePath(profile.id),
       json.dump(matjson::NO_INDENTATION));
-
-  if (result.isErr())
-    log::error(
-        "Failed to save profile {}: {}",
-        profile.id,
-        result.unwrapErr());
 }
 
 void GlobalStore::saveProfileIndex() const
@@ -62,16 +59,10 @@ void GlobalStore::saveProfileIndex() const
 
   matjson::Value json = profileIds;
 
-  auto result = geode::utils::file::writeStringSafe(
+  // Through the same queue as the profiles, so the files are written in order
+  backgroundWriter::write(
       getProfilesDir() / "index.json",
       json.dump(matjson::NO_INDENTATION));
-
-  if (result.isErr())
-  {
-    log::error(
-        "Failed to save profile index: {}",
-        result.unwrapErr());
-  }
 }
 
 void GlobalStore::reloadProfiles()
@@ -84,6 +75,9 @@ std::vector<Profile>
 GlobalStore::loadProfiles() const
 {
   std::vector<Profile> profiles;
+
+  // Queued saves first, the files are read as they were last saved
+  backgroundWriter::flush();
 
   auto indexResult =
       geode::utils::file::readJson(
