@@ -56,6 +56,10 @@ jobs:
         with:
           combine: true
           target: ${{ matrix.config.target }}
+          # Geode 5 branch: the bindings of main are already written for Geode 6.
+          # The commit that was current when Geode 5.11.2 was released, and a codegen built from it
+          bindings-ref: 1605f500d053f8de122bf5c7dc6d17c24866e02e
+          configure-args: -DSKIP_BUILDING_CODEGEN=OFF
 
   package:
     name: Package builds
